@@ -63,3 +63,39 @@ body {
 .maplibregl-ctrl button {
   filter: invert(1) hue-rotate(180deg);
 }
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --gv-ink-950: 244 247 250;
+  --gv-ink-900: 255 255 255;
+  --gv-ink-800: 231 238 244;
+  --gv-ink-700: 200 211 224;
+  --gv-fg: 16 30 49;
+  --gv-edge: 43 62 85;
+  --gv-tint: 82 110 139;
+  --gv-slate-200: 31 47 66;
+  --gv-slate-300: 48 66 88;
+  --gv-slate-400: 65 83 103;
+  --gv-slate-500: 78 94 113;
+  --gv-slate-600: 65 80 98;
+  --gv-brand-200: 7 100 91;
+  --gv-brand-300: 7 100 91;
+  --gv-brand-400: 7 100 91;
+  --gv-amber-200: 133 75 9;
+  --gv-amber-300: 133 75 9;
+  --gv-amber-400: 133 75 9;
+  --gv-emerald-100: 6 95 70;
+  --gv-emerald-200: 6 95 70;
+  --gv-emerald-300: 6 95 70;
+  --gv-teal-200: 8 98 90;
+  --gv-sky-200: 7 89 133;
+  --gv-sky-300: 7 89 133;
+  --gv-red-400: 174 38 45;
+}
+
+[data-scene="space"] {
+  color-scheme: dark;
+  --gv-ink-950: 6 8 15;
+  --gv-fg: 255 255 255;
+  --gv-amber-200: 253 230 138;
+}
