@@ -30,9 +30,7 @@ export function TopBar() {
       <div className="flex h-14 items-center justify-between px-4 md:px-6">
         <div className="flex items-center gap-6">
           <Link href="/" className="flex items-center gap-2">
-            <span className="relative inline-block h-7 w-7 rounded-full bg-gradient-to-br from-brand-400 to-accent-500 shadow-[0_0_24px_rgba(45,212,191,0.55)]">
-              <span className="absolute inset-1 rounded-full border border-white/40" />
-            </span>
+            <img src="/phoenix-emblem.webp" alt="" width={40} height={40} className="h-10 w-10 object-contain" />
             <span className="text-lg font-semibold tracking-tight text-white">
               Geo<span className="text-brand-400">Verse</span>
             </span>

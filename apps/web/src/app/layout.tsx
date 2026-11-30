@@ -12,6 +12,7 @@ export const metadata: Metadata = {
   },
   description:
     "GeoVerse is an interactive 3D geography learning platform for curious explorers and competitive-exam aspirants. Explore countries, states, rivers, and more.",
+  icons: { icon: "/phoenix-emblem.webp" },
   keywords: [
     "geography",
     "interactive map",
