@@ -10,7 +10,8 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (RESERVED_SLUGS.has(params.slug)) return {};
-  const entity = await getEntity(params.slug);
+  const entity = await getEntity(params.slug).catch(() => undefined);
+  if (entity === undefined) return { title: "Place temporarily unavailable" };
   if (!entity) return { title: "Not found" };
   const title = `${entity.name}`;
   const description =

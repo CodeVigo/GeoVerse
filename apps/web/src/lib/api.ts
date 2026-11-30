@@ -219,9 +219,10 @@ export function apiUpdateMe(body: { preferredMode?: "EXPLORE" | "EXAM"; displayN
 }
 
 export async function getEntity(slug: string): Promise<EntityDetail | null> {
-  try {
-    return await getJson<EntityDetail>(`/api/entities/${encodeURIComponent(slug)}`);
-  } catch {
-    return null;
-  }
+  const res = await fetchWaking(`${API_URL}/api/entities/${encodeURIComponent(slug)}`, {
+    next: { revalidate: 60 },
+  } as RequestInit);
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`Place lookup failed (${res.status})`);
+  return res.json() as Promise<EntityDetail>;
 }

@@ -1,144 +1,65 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import maplibregl from "maplibre-gl";
-import "maplibre-gl/dist/maplibre-gl.css";
+import { useEffect, useState } from "react";
+import { boundsOf, loadBoundaryFeatures, type BoundaryQuery, type GeoJson } from "@/lib/boundaries";
+import { geomToPath } from "@/lib/polygonPath";
 
-type GeoFeature = {
-  type: "Feature";
-  properties: Record<string, unknown>;
-  geometry: { type: string; coordinates: unknown };
-};
-type GeoJson = { type: "FeatureCollection"; features: GeoFeature[] };
-
-interface Props {
-  entityType: string;
-  name: string;
-  iso3?: string | null;
-}
-
-// Walk any coordinate structure and expand a bounding box.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function extendBounds(coords: any, b: [number, number, number, number]) {
-  if (typeof coords?.[0] === "number") {
-    const x = coords[0] as number;
-    const y = coords[1] as number;
-    if (x < b[0]) b[0] = x;
-    if (y < b[1]) b[1] = y;
-    if (x > b[2]) b[2] = x;
-    if (y > b[3]) b[3] = y;
-    return;
-  }
-  if (Array.isArray(coords)) for (const c of coords) extendBounds(c, b);
-}
-
-function norm(s: string) {
-  return s.toLowerCase().replace(/[^a-z]/g, "");
-}
-
-async function loadFeatures(p: Props): Promise<GeoFeature[]> {
-  if (p.entityType === "COUNTRY") {
-    const data: GeoJson = await fetch("/geo/countries.geojson").then((r) => r.json());
-    const iso = p.iso3 ?? "";
-    return data.features.filter((f) => {
-      const pr = f.properties as Record<string, string>;
-      return (
-        (iso && (pr.ADM0_A3 === iso || pr.ISO_A3 === iso || pr.SOV_A3 === iso)) ||
-        norm(pr.NAME ?? "") === norm(p.name) ||
-        norm(pr.NAME_LONG ?? "") === norm(p.name) ||
-        norm(pr.ADMIN ?? "") === norm(p.name)
-      );
-    });
-  }
-
-  // India states / union territories / districts come from the district-level file.
-  const data: GeoJson = await fetch("/geo/india.geojson").then((r) => r.json());
-  if (p.entityType === "STATE" || p.entityType === "UNION_TERRITORY") {
-    return data.features.filter(
-      (f) => norm((f.properties.st_nm as string) ?? "") === norm(p.name),
-    );
-  }
-  if (p.entityType === "DISTRICT") {
-    const target = norm(p.name).replace(/urban|rural/g, "");
-    return data.features.filter((f) => {
-      const d = norm((f.properties.district as string) ?? "");
-      return d === norm(p.name) || d === target || d.includes(target) || target.includes(d);
-    });
-  }
-  return [];
-}
-
-export function BoundaryMap({ entityType, name, iso3 }: Props) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [status, setStatus] = useState<"loading" | "ready" | "empty">("loading");
+export function BoundaryMap({ entityType, name, iso3 }: BoundaryQuery) {
+  const [map, setMap] = useState<{ viewBox: string; paths: { name: string; d: string }[] }>();
+  const [failed, setFailed] = useState(false);
+  const [selected, setSelected] = useState("");
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    let map: maplibregl.Map | null = null;
-    let cancelled = false;
-
-    (async () => {
-      const features = await loadFeatures({ entityType, name, iso3 }).catch(() => []);
-      if (cancelled || !ref.current) return;
-      if (!features.length) {
-        setStatus("empty");
-        return;
+    let active = true;
+    setFailed(false);
+    setMap(undefined);
+    setSelected("");
+    async function load() {
+      const india = entityType === "COUNTRY" && name === "India";
+      let features;
+      if (india) {
+        const res = await fetch("/geo/india-states.geojson");
+        if (!res.ok) throw new Error("State boundaries unavailable");
+        features = ((await res.json()) as GeoJson).features;
+      } else {
+        features = await loadBoundaryFeatures({ entityType, name, iso3 });
       }
-
-      const fc: GeoJson = { type: "FeatureCollection", features };
-      const b: [number, number, number, number] = [180, 90, -180, -90];
-      for (const f of features) extendBounds(f.geometry.coordinates, b);
-
-      map = new maplibregl.Map({
-        container: ref.current,
-        attributionControl: false,
-        style: {
-          version: 8,
-          sources: {},
-          layers: [{ id: "bg", type: "background", paint: { "background-color": "#070b15" } }],
-        },
-      });
-      map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
-
-      map.on("load", () => {
-        if (!map) return;
-        map.addSource("boundary", { type: "geojson", data: fc as never });
-        map.addLayer({
-          id: "boundary-fill",
-          type: "fill",
-          source: "boundary",
-          paint: { "fill-color": "#2dd4bf", "fill-opacity": 0.12 },
-        });
-        map.addLayer({
-          id: "boundary-line",
-          type: "line",
-          source: "boundary",
-          paint: { "line-color": "#5eead4", "line-width": 1.4 },
-        });
-        // Inner district separators show up naturally for multi-feature states.
-        map.fitBounds([b[0], b[1], b[2], b[3]], { padding: 36, duration: 0, maxZoom: 7 });
-        setStatus("ready");
-      });
-    })();
-
-    return () => {
-      cancelled = true;
-      map?.remove();
-    };
-  }, [entityType, name, iso3]);
-
-  if (status === "empty") return null;
+      const named = features.filter(f => entityType !== "STATE" || f.properties.district);
+      const shapes = named.length ? named : features;
+      if (!shapes.length) throw new Error("No boundaries available");
+      const [w, s, e, n] = boundsOf(shapes);
+      const pad = Math.max(e - w, n - s) * 0.04;
+      const paths = shapes.map(f => ({
+        name: String(f.properties.ST_NM ?? f.properties.district ?? name),
+        d: geomToPath(f.geometry),
+      }));
+      if (active) setMap({ viewBox: [w-pad, -n-pad, e-w+2*pad, n-s+2*pad].join(" "), paths });
+    }
+    load().catch(() => { if (active) setFailed(true); });
+    return () => { active = false; };
+  }, [entityType, name, iso3, attempt]);
 
   return (
-    <div className="relative h-72 w-full overflow-hidden rounded-2xl border border-white/10 bg-[#070b15] md:h-96">
-      <div ref={ref} className="h-full w-full" />
-      {status === "loading" && (
-        <div className="absolute inset-0 flex items-center justify-center text-sm text-slate-500">
-          Loading map…
-        </div>
-      )}
-      <div className="pointer-events-none absolute bottom-2 left-3 text-[11px] uppercase tracking-wider text-slate-500">
-        {name} · boundary
-      </div>
-    </div>
+    <section className="rounded-2xl border border-white/10 bg-ink-950 p-4">
+      <h2 className="font-semibold">{name} · 2D map</h2>
+      {failed && <p>Boundary unavailable. <button className="text-brand-400" onClick={() => setAttempt(a => a + 1)}>Try again</button></p>}
+      {!failed && !map && <p>Loading boundaries…</p>}
+      {map && <>
+        <svg viewBox={map.viewBox} aria-label={name + " boundaries"} className="h-80 w-full">
+          {map.paths.map((p, i) => (
+            <path key={i} d={p.d} fillRule="evenodd" fill={selected === p.name ? "#0d9488" : "#164e63"}
+              stroke="#99f6e4" strokeWidth={1} vectorEffect="non-scaling-stroke"
+              onClick={() => setSelected(p.name)} className="cursor-pointer">
+              <title>{p.name}</title>
+            </path>
+          ))}
+        </svg>
+        <label>Selected region <select value={selected} onChange={e => setSelected(e.target.value)} className="bg-ink-900 p-1">
+          <option value="">Select a region</option>
+          {[...new Set(map.paths.map(p => p.name))].sort().map(n => <option key={n}>{n}</option>)}
+        </select></label>
+      </>}
+    </section>
   );
 }

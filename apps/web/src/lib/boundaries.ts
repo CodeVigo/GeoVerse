@@ -124,9 +124,14 @@ export async function loadContextFeatures(
     return { groups, labels: labelsFromGroups(groups) };
   }
 
-  const data: GeoJson = await fetch("/geo/india.geojson").then((r) => r.json());
+  const data: GeoJson = await fetch(p.entityType === "DISTRICT" && focus.some(f => f.properties.lgd)
+    ? "/geo/states/karnataka.geojson" : "/geo/india.geojson").then((r) => r.json());
   const focusSet = new Set<string>();
-  collectVertices(focus, focusSet);
+  // Compare against vertices from the same dataset when finding bordering states.
+  const reference = p.entityType === "STATE" && norm(p.name) === "karnataka"
+    ? data.features.filter(f => f.properties.st_nm === "Karnataka")
+    : focus;
+  collectVertices(reference, focusSet);
 
   if (p.entityType === "STATE" || p.entityType === "UNION_TERRITORY") {
     const focusKey = norm(p.name);
@@ -171,6 +176,14 @@ export async function loadBoundaryFeatures(p: BoundaryQuery): Promise<GeoFeature
     });
   }
 
+  // Karnataka's state layer includes the Ballari–Vijayanagara split.
+  if ((p.entityType === "STATE" && norm(p.name) === "karnataka") || p.entityType === "DISTRICT") {
+    const ka: GeoJson = await fetch("/geo/states/karnataka.geojson").then(r => r.json());
+    if (p.entityType === "STATE") return ka.features;
+    const district = ka.features.filter(f => norm(String(f.properties.district)) === norm(p.name));
+    if (district.length) return district;
+  }
+
   // India states / union territories / districts come from the district-level file.
   const data: GeoJson = await fetch("/geo/india.geojson").then((r) => r.json());
   if (p.entityType === "STATE" || p.entityType === "UNION_TERRITORY") {
@@ -179,11 +192,10 @@ export async function loadBoundaryFeatures(p: BoundaryQuery): Promise<GeoFeature
     );
   }
   if (p.entityType === "DISTRICT") {
-    const target = norm(p.name).replace(/urban|rural/g, "");
-    return data.features.filter((f) => {
-      const d = norm((f.properties.district as string) ?? "");
-      return d === norm(p.name) || d === target || d.includes(target) || target.includes(d);
-    });
+    const target = norm(p.name);
+    return data.features.filter((f) =>
+      Boolean(target) && norm(String(f.properties.district ?? "")) === target
+    );
   }
   return [];
 }
