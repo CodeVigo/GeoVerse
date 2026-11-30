@@ -283,7 +283,7 @@ export function SolarSystemScene() {
       </p>
 
       <div className={expanded ? "h-full w-full" : "mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]"}>
-        <div className={expanded ? "h-full w-full" : "card h-[32rem] overflow-hidden p-0"}>
+        <div data-scene="space" className={expanded ? "h-full w-full" : "card h-[32rem] overflow-hidden p-0"}>
           <OrbitRenderer fallback={<OrbitDiagram days={days} onSelect={setSelected} />}>
           <Canvas
             camera={{ position: [0, 26, 46], fov: 50 }}

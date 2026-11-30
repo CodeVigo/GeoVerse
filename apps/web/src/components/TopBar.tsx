@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ThemeSwitch } from "./ThemeSwitch";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAuth } from "./AuthProvider";
@@ -55,6 +56,7 @@ export function TopBar() {
         </div>
 
         <div className="flex items-center gap-3">
+          <ThemeSwitch />
           <button
             type="button"
             onClick={() => window.dispatchEvent(new Event("open-search"))}
