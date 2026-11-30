@@ -122,7 +122,7 @@ export async function getQuiz(opts: { type: string; scope?: string; count?: numb
   if (opts.scope) params.set("scope", opts.scope);
   if (opts.count) params.set("count", String(opts.count));
   // Credentials so the API can personalise (weak/due items first) when logged in.
-  const res = await fetchWaking(`${API_URL}/api/quiz?${params.toString()}`, {
+  const res = await fetchWaking(`/api/quiz?${params.toString()}`, {
     credentials: "include",
     cache: "no-store",
   });
@@ -179,9 +179,10 @@ export interface AuthUser {
 
 // Auth calls run from the browser and must carry the httpOnly session cookie.
 async function authFetch<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_URL}${path}`, {
-    credentials: "include",
-    headers: { "Content-Type": "application/json" },
+  const res = await fetch(path, {
+    credentials: "same-origin",
+    cache: "no-store",
+    headers: init?.body ? { "Content-Type": "application/json" } : undefined,
     ...init,
   });
   const data = (await res.json().catch(() => ({}))) as T & { error?: string };
@@ -219,9 +220,10 @@ export function apiUpdateMe(body: { preferredMode?: "EXPLORE" | "EXAM"; displayN
 }
 
 export async function getEntity(slug: string): Promise<EntityDetail | null> {
-  try {
-    return await getJson<EntityDetail>(`/api/entities/${encodeURIComponent(slug)}`);
-  } catch {
-    return null;
-  }
+  const res = await fetchWaking(`${API_URL}/api/entities/${encodeURIComponent(slug)}`, {
+    next: { revalidate: 60 },
+  } as RequestInit);
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`Place lookup failed (${res.status})`);
+  return res.json() as Promise<EntityDetail>;
 }

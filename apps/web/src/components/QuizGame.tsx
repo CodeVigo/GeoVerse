@@ -15,7 +15,7 @@ interface Props {
   fixedLength?: boolean;
 }
 
-type Phase = "loading" | "playing" | "done" | "error";
+type Phase = "loading" | "playing" | "done" | "empty" | "error";
 
 export function QuizGame({ title, type, scope, count = 10, accent = "#2dd4bf", fixedLength = false }: Props) {
   const { user, refresh } = useAuth();
@@ -54,7 +54,7 @@ export function QuizGame({ title, type, scope, count = 10, accent = "#2dd4bf", f
     getQuiz({ type, scope, count: length })
       .then((r) => {
         if (!r.questions.length) {
-          setPhase("error");
+          setPhase("empty");
           return;
         }
         baseTotal.current = r.questions.length;
@@ -69,7 +69,7 @@ export function QuizGame({ title, type, scope, count = 10, accent = "#2dd4bf", f
   }, [load]);
 
   const q = queue[pos];
-  const isReview = q ? firstTry.current.has(q.id) : false;
+  const isReview = pos >= baseTotal.current;
   const wasWrong = picked != null && q != null && picked !== q.answer;
   const resolved = picked != null || revealed;
 
@@ -173,10 +173,11 @@ export function QuizGame({ title, type, scope, count = 10, accent = "#2dd4bf", f
     );
   }
 
-  if (phase === "error") {
+  if (phase === "error" || phase === "empty") {
     return (
       <Shell title={title}>
-        <p className="text-slate-300">Not enough data for this quiz yet.</p>
+        <p className="text-slate-300">{phase === "empty" ? "No questions are available for this quiz yet." : "The quiz service could not load your questions."}</p>
+        {phase === "error" && <button onClick={load} className="mr-4 mt-4 text-brand-400">Try again</button>}
         <Link href="/games" className="mt-4 inline-block text-brand-400 hover:underline">
           ← Back to quizzes
         </Link>

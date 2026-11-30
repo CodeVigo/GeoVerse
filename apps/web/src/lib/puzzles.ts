@@ -30,15 +30,6 @@ const INDIA_NAME_KEYS = ["ST_NM", "st_nm", "NAME_1", "STATE", "name", "State_Nam
 const DISTRICT_NAME_KEYS = ["district", "DISTRICT", "dtname", "name"];
 const COUNTRY_NAME_KEYS = ["NAME", "ADMIN", "NAME_LONG", "name"];
 
-// Tiny enclaves with no clickable footprint on the India states map.
-const INDIA_EXCLUDE = [
-  "Puducherry",
-  "Chandigarh",
-  "Dadra and Nagar Haveli and Daman and Diu",
-  "Daman and Diu",
-  "Dadra and Nagar Haveli",
-];
-
 function districtPuzzle(slug: string, state: string, emoji: string): PuzzleDef {
   return {
     slug,
@@ -85,7 +76,6 @@ export const PUZZLES: PuzzleDef[] = [
     blurb: "Find every Indian state and union territory on a blank map.",
     src: "/geo/india-states.geojson",
     nameKeys: INDIA_NAME_KEYS,
-    exclude: INDIA_EXCLUDE,
     facts: STATE_FACTS,
   },
   {
@@ -95,7 +85,7 @@ export const PUZZLES: PuzzleDef[] = [
     title: "Karnataka Districts",
     noun: "districts",
     blurb: "Find each Karnataka district — with famous-for hints.",
-    src: "/geo/india.geojson",
+    src: "/geo/states/karnataka.geojson",
     nameKeys: DISTRICT_NAME_KEYS,
     filterKey: "st_nm",
     filterValue: "Karnataka",

@@ -3,7 +3,7 @@
 
 export const KA_DISTRICT_FACTS: Record<string, string> = {
   Bagalkote: "Badami & Aihole rock-cut temples; Pattadakal (UNESCO)",
-  Ballari: "Hampi ruins (Vijayanagara empire, UNESCO); iron-ore mining",
+  Ballari: "Ballari Fort; iron-ore mining",
   Belagavi: "Kunda sweet; sugar belt; the second 'Suvarna' assembly",
   "Bengaluru Rural": "Nandi Hills; Devanahalli airport; grapes",
   "Bengaluru Urban": "India's IT capital ('Silicon Valley'); Vidhana Soudha",
@@ -30,6 +30,7 @@ export const KA_DISTRICT_FACTS: Record<string, string> = {
   Tumakuru: "Coconut belt; Siddaganga Mutt & Devarayanadurga",
   Udupi: "Krishna Matha & Udupi cuisine; beaches; banking",
   "Uttara Kannada": "Western Ghats forests; Gokarna & Karwar beaches; Kali river",
+  Vijayanagara: "Hampi ruins; Hosapete district headquarters",
   Vijayapura: "Gol Gumbaz (whispering dome); Adil Shahi monuments; grapes",
   Yadgir: "Cotton & pulses; the Krishna river; rocky terrain",
 };

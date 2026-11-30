@@ -38,28 +38,12 @@ import {
   type GeoFeature,
   type GeoJson,
 } from "@/lib/boundaries";
+import { BoundaryMap } from "./BoundaryMap";
 import { getEntity, searchEntities } from "@/lib/api";
 
 const hasIon = Boolean(process.env.NEXT_PUBLIC_CESIUM_ION_TOKEN);
 if (hasIon) {
   Ion.defaultAccessToken = process.env.NEXT_PUBLIC_CESIUM_ION_TOKEN as string;
-}
-
-// Can this device create a WebGL context at all? Cesium needs one; many older
-// or locked-down mobile browsers can't, so we detect up front and show a clean
-// fallback instead of Cesium's raw "hardware does not support" error widget.
-function supportsWebGL(): boolean {
-  if (typeof window === "undefined") return true;
-  try {
-    const canvas = document.createElement("canvas");
-    const gl =
-      canvas.getContext("webgl") ||
-      canvas.getContext("experimental-webgl") ||
-      canvas.getContext("webgl2");
-    return Boolean(gl);
-  } catch {
-    return false;
-  }
 }
 
 // Free, high-res satellite imagery that needs NO Cesium Ion token — this is the
@@ -245,14 +229,11 @@ export function RegionGlobe3D({ entityType, name, iso3, neighbors, riversUrl }: 
     return () => document.removeEventListener("fullscreenchange", onChange);
   }, []);
 
+  const usingFallback = status === "unsupported" || status === "empty";
+
   // ── Build the scene ──────────────────────────────────────────────────
   useEffect(() => {
     if (!ref.current) return;
-    // Bail out cleanly on devices with no WebGL (common on locked-down phones).
-    if (!supportsWebGL()) {
-      setStatus("unsupported");
-      return;
-    }
     let viewer: Viewer | null = null;
     let cancelled = false;
     let handler: ScreenSpaceEventHandler | null = null;
@@ -306,6 +287,9 @@ export function RegionGlobe3D({ entityType, name, iso3, neighbors, riversUrl }: 
       viewerRef.current = viewer;
 
       const scene = viewer.scene;
+      scene.renderError.addEventListener(() => {
+        if (!cancelled) setStatus("unsupported");
+      });
       scene.globe.depthTestAgainstTerrain = true;
       // Keep imagery crisp but bound GPU cost: render up to ~2× density on
       // desktop and ~1.5× on phones (where devicePixelRatio is often 3×).
@@ -753,8 +737,10 @@ export function RegionGlobe3D({ entityType, name, iso3, neighbors, riversUrl }: 
         destination: Rectangle.fromDegrees(w - padX, s - padY, e + padX, n + padY),
         duration: 2.0,
       });
-      setStatus("ready");
-    })();
+      if (!cancelled) setStatus("ready");
+    })().catch(() => {
+      if (!cancelled) setStatus("unsupported");
+    });
 
     return () => {
       cancelled = true;
@@ -766,28 +752,10 @@ export function RegionGlobe3D({ entityType, name, iso3, neighbors, riversUrl }: 
       riverEntitiesRef.current = [];
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [entityType, name, iso3, (neighbors ?? []).join("|"), riversUrl]);
+  }, [usingFallback, entityType, name, iso3, (neighbors ?? []).join("|"), riversUrl]);
 
-  if (status === "empty") return null;
-
-  if (status === "unsupported")
-    return (
-      <div className="flex w-full flex-col items-center justify-center gap-3 rounded-2xl border border-white/10 bg-ink-950 px-6 py-12 text-center">
-        <span className="text-3xl">🗺️</span>
-        <p className="text-base font-semibold text-white">3D map unavailable on this device</p>
-        <p className="max-w-md text-sm text-slate-400">
-          The interactive 3D globe needs WebGL hardware acceleration, which this browser couldn’t
-          start. Try opening GeoVerse on a desktop, or enable “hardware acceleration” in your mobile
-          browser settings. Meanwhile, the flat 2D map puzzles work everywhere.
-        </p>
-        <Link
-          href="/games"
-          className="mt-1 rounded-full bg-brand-500 px-5 py-2 text-sm font-semibold text-ink-950 transition hover:bg-brand-400"
-        >
-          Explore 2D map puzzles →
-        </Link>
-      </div>
-    );
+  if (status === "empty" || status === "unsupported")
+    return <BoundaryMap entityType={entityType} name={name} iso3={iso3} />;
 
   const LAYERS: { id: LayerMode; label: string }[] = [
     { id: "satellite", label: "Satellite" },

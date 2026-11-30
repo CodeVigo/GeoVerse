@@ -502,6 +502,7 @@ export function EntityDetailView({ entity }: { entity: EntityDetail }) {
   const mapBlock = GEO_TYPES.has(entity.type) ? (
     <div className="mt-6">
       <RegionGlobe3D
+        key={entity.slug}
         entityType={entity.type}
         name={entity.name}
         iso3={iso3}
@@ -567,7 +568,7 @@ export function EntityDetailView({ entity }: { entity: EntityDetail }) {
           </>
         ),
       },
-      { id: "states", label: `States & UTs (${subStates.length})`, show: subStates.length > 0, node: statesBlock },
+      { id: "states", label: `States & UTs (${subStates.length})`, show: isIndia && subStates.length > 0, node: statesBlock },
       { id: "districts", label: `Districts (${districts.length})`, show: districts.length > 0, node: districtsBlock },
       { id: "rivers", label: "Rivers", show: rivers.length > 0, node: riversBlock },
       { id: "soil", label: "Soil & Crops", show: !!soilCropsBlock, node: soilCropsBlock },
