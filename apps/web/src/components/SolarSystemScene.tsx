@@ -163,6 +163,31 @@ export function SolarSystemScene() {
   const [selected, setSelected] = useState<Planet | null>(null);
   const [shownDate, setShownDate] = useState(() => new Date());
   const offsetRef = useRef(0);
+  const container = useRef<HTMLDivElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  useEffect(() => {
+    const sync = () => setExpanded(Boolean(container.current && document.fullscreenElement === container.current));
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !document.fullscreenElement) setExpanded(false);
+    };
+    document.addEventListener("fullscreenchange", sync);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("fullscreenchange", sync);
+      document.removeEventListener("keydown", escape);
+    };
+  }, []);
+
+  async function toggleFullscreen() {
+    if (expanded) {
+      if (document.fullscreenElement === container.current) await document.exitFullscreen();
+      setExpanded(false);
+    } else {
+      try { await container.current?.requestFullscreen?.(); } catch { /* Use viewport mode below. */ }
+      setExpanded(true);
+    }
+  }
+
 
   // Keep the displayed date roughly in sync with the simulated offset.
   useEffect(() => {
@@ -175,12 +200,12 @@ export function SolarSystemScene() {
   const days = (shownDate.getTime() - J2000) / 86_400_000;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 md:px-6">
-      <Link href="/" className="text-sm text-brand-400 hover:underline">
+    <div ref={container} className={expanded ? "fixed inset-0 z-50 isolate bg-ink-950" : "mx-auto max-w-6xl px-4 py-8 md:px-6"}>
+      <Link href="/" hidden={expanded} className="text-sm text-brand-400 hover:underline">
         ← Back to globe
       </Link>
-      <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
-        <div>
+      <div className={expanded ? "absolute left-2 top-2 z-20" : "mt-3 flex flex-wrap items-end justify-between gap-3"}>
+        <div hidden={expanded}>
           <h1 className="text-3xl font-bold tracking-tight text-white md:text-4xl">
             🪐 The Solar System
           </h1>
@@ -189,7 +214,11 @@ export function SolarSystemScene() {
             Drag to orbit the camera, scroll to zoom, and click a planet to learn about it.
           </p>
         </div>
-        <div className="flex items-center gap-2 text-sm">
+        <div className="flex flex-wrap items-center gap-2 rounded-xl bg-ink-950/90 p-1 text-sm">
+          <button type="button" onClick={toggleFullscreen} aria-pressed={expanded}
+            className="glass rounded-full px-4 py-2 font-semibold text-white">
+            {expanded ? "Exit full screen" : "Full screen"}
+          </button>
           <button
             onClick={() => setPlaying((p) => !p)}
             className="rounded-full bg-brand-500 px-4 py-2 font-semibold text-ink-950 transition hover:bg-brand-400"
@@ -209,15 +238,15 @@ export function SolarSystemScene() {
         </div>
       </div>
 
-      <p className="mt-2 text-sm text-slate-400">
+      <p hidden={expanded} className="mt-2 text-sm text-slate-400">
         Showing:{" "}
         <span className="font-semibold text-slate-200">
           {shownDate.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })}
         </span>
       </p>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="card overflow-hidden p-0" style={{ height: "32rem" }}>
+      <div className={expanded ? "h-full w-full" : "mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]"}>
+        <div className={expanded ? "h-full w-full" : "card h-[32rem] overflow-hidden p-0"}>
           <Canvas
             camera={{ position: [0, 26, 46], fov: 50 }}
             onPointerMissed={() => setSelected(null)}
@@ -246,7 +275,7 @@ export function SolarSystemScene() {
           </Canvas>
         </div>
 
-        <div>
+        <div hidden={expanded && !selected} className={expanded ? "absolute bottom-2 right-2 z-20 max-h-[45%] w-80 max-w-[95%] overflow-auto rounded-xl bg-ink-950/95" : undefined}>
           {selected ? (
             <div className="card">
               <div className="flex items-center gap-3">

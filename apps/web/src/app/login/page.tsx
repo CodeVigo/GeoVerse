@@ -68,6 +68,7 @@ export default function LoginPage() {
             />
           )}
           <input
+            autoComplete="username"
             type="email"
             required
             value={email}
@@ -76,6 +77,8 @@ export default function LoginPage() {
             className="w-full rounded-lg border border-white/10 bg-ink-900 px-3 py-2.5 text-sm text-white outline-none focus:border-brand-400"
           />
           <input
+            autoComplete={tab === "signup" ? "new-password" : "current-password"}
+            minLength={tab === "signup" ? 6 : undefined}
             type="password"
             required
             value={password}

@@ -16,6 +16,7 @@ const NAV = [
 
 export function TopBar() {
   const { user, loading, logout } = useAuth();
+  const [logoutError, setLogoutError] = useState(false);
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -76,8 +77,12 @@ export function TopBar() {
                   <span className="text-amber-400">🔥 {user.streakCount}</span>
                   <span className="text-brand-400">{user.xp} XP</span>
                 </Link>
+                {logoutError && <span role="alert" className="text-xs text-red-400">Sign-out failed. Try again.</span>}
                 <button
-                  onClick={() => logout()}
+                  onClick={async () => {
+                    setLogoutError(false);
+                    try { await logout(); } catch { setLogoutError(true); }
+                  }}
                   className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-brand-400 to-accent-500 text-sm font-bold text-ink-950"
                   title={`${user.displayName ?? user.email} — click to log out`}
                 >
