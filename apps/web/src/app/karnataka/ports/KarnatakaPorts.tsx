@@ -75,7 +75,7 @@ export default function KarnatakaPorts() {
             {!overview && <><path d={`M46,${row} L55,${row} L${x},${y}`} fill="none" stroke={color} strokeWidth=".6" pointerEvents="none"/>
               <rect x="-19" y={row-7} width="65" height="14" rx="3" fill={selected===p.name?"#315267":"#123347"}/>
               <text x="43" y={row+2.3} textAnchor="end" fontSize="6.3" fill="white">{p.name}</text></>}
-            <circle cx={x} cy={y} r={overview?2.4:1.9} fill={color} stroke="#06151b" strokeWidth=".5"/>
+            <circle pointerEvents="none" cx={x} cy={y} r={overview?2.4:1.9} fill={color} stroke="#06151b" strokeWidth=".5"/>
           </g>;
         })}
       </svg>
