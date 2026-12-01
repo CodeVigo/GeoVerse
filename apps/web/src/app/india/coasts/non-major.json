@@ -1,0 +1,1113 @@
+{
+  "Gujarat": [
+    {
+      "name": "Alang",
+      "serial": 1,
+      "cargo": true
+    },
+    {
+      "name": "Bedi",
+      "serial": 2,
+      "cargo": true
+    },
+    {
+      "name": "Beyt",
+      "serial": 3,
+      "cargo": false
+    },
+    {
+      "name": "Bhagwa",
+      "serial": 4,
+      "cargo": false
+    },
+    {
+      "name": "Bharuch",
+      "serial": 5,
+      "cargo": false
+    },
+    {
+      "name": "Bhavnagar",
+      "serial": 6,
+      "cargo": true
+    },
+    {
+      "name": "Bhogat",
+      "serial": 7,
+      "cargo": false
+    },
+    {
+      "name": "Billimora",
+      "serial": 8,
+      "cargo": false
+    },
+    {
+      "name": "SPPL (Chhara)",
+      "serial": 9,
+      "cargo": true
+    },
+    {
+      "name": "Dahej",
+      "serial": 10,
+      "cargo": true
+    },
+    {
+      "name": "Ghogha",
+      "serial": 11,
+      "cargo": false
+    },
+    {
+      "name": "Hazira(Surat)- HPPL & AHPPL",
+      "serial": 12,
+      "cargo": true
+    },
+    {
+      "name": "Jafarabad",
+      "serial": 13,
+      "cargo": true
+    },
+    {
+      "name": "Jakhau",
+      "serial": 14,
+      "cargo": true
+    },
+    {
+      "name": "Jodia",
+      "serial": 15,
+      "cargo": false
+    },
+    {
+      "name": "Khambhat",
+      "serial": 16,
+      "cargo": false
+    },
+    {
+      "name": "Kolak",
+      "serial": 17,
+      "cargo": false
+    },
+    {
+      "name": "Kotda",
+      "serial": 18,
+      "cargo": false
+    },
+    {
+      "name": "Koteshwar",
+      "serial": 19,
+      "cargo": false
+    },
+    {
+      "name": "Madhvad",
+      "serial": 20,
+      "cargo": false
+    },
+    {
+      "name": "Magdalla",
+      "serial": 21,
+      "cargo": true
+    },
+    {
+      "name": "Mahuva",
+      "serial": 22,
+      "cargo": false
+    },
+    {
+      "name": "Mandvi",
+      "serial": 23,
+      "cargo": false
+    },
+    {
+      "name": "Adani Ports & SEZ ltd.(GAPL) (Mundra)",
+      "serial": 24,
+      "cargo": true
+    },
+    {
+      "name": "Mangrol",
+      "serial": 25,
+      "cargo": false
+    },
+    {
+      "name": "Maroli",
+      "serial": 26,
+      "cargo": false
+    },
+    {
+      "name": "Mul-Dwarka",
+      "serial": 27,
+      "cargo": false
+    },
+    {
+      "name": "Mundra (Old)",
+      "serial": 28,
+      "cargo": true
+    },
+    {
+      "name": "Nargol",
+      "serial": 29,
+      "cargo": false
+    },
+    {
+      "name": "Navabander",
+      "serial": 30,
+      "cargo": false
+    },
+    {
+      "name": "Navlakhi",
+      "serial": 31,
+      "cargo": true
+    },
+    {
+      "name": "Okha",
+      "serial": 32,
+      "cargo": true
+    },
+    {
+      "name": "Onjal",
+      "serial": 33,
+      "cargo": false
+    },
+    {
+      "name": "Pindhara",
+      "serial": 34,
+      "cargo": false
+    },
+    {
+      "name": "Pipavav (GPPL)",
+      "serial": 35,
+      "cargo": true
+    },
+    {
+      "name": "Porbandar",
+      "serial": 36,
+      "cargo": true
+    },
+    {
+      "name": "Pipanav(Victor)",
+      "serial": 37,
+      "cargo": false
+    },
+    {
+      "name": "Rajpara",
+      "serial": 38,
+      "cargo": false
+    },
+    {
+      "name": "Rupen",
+      "serial": 39,
+      "cargo": false
+    },
+    {
+      "name": "Sachana",
+      "serial": 40,
+      "cargo": true
+    },
+    {
+      "name": "Salaya",
+      "serial": 41,
+      "cargo": true
+    },
+    {
+      "name": "Sikka",
+      "serial": 42,
+      "cargo": true
+    },
+    {
+      "name": "Talaja",
+      "serial": 43,
+      "cargo": false
+    },
+    {
+      "name": "Umargam",
+      "serial": 44,
+      "cargo": false
+    },
+    {
+      "name": "Umarsadi",
+      "serial": 45,
+      "cargo": false
+    },
+    {
+      "name": "Valsad",
+      "serial": 46,
+      "cargo": false
+    },
+    {
+      "name": "Vansi-Borsi",
+      "serial": 47,
+      "cargo": false
+    },
+    {
+      "name": "Veraval",
+      "serial": 48,
+      "cargo": true
+    }
+  ],
+  "Maharashtra": [
+    {
+      "name": "Arnala (Datiware)",
+      "serial": 49,
+      "cargo": false
+    },
+    {
+      "name": "Achara",
+      "serial": 50,
+      "cargo": false
+    },
+    {
+      "name": "Bandra",
+      "serial": 51,
+      "cargo": false
+    },
+    {
+      "name": "Bankot",
+      "serial": 52,
+      "cargo": true
+    },
+    {
+      "name": "Bhiwandi",
+      "serial": 53,
+      "cargo": true
+    },
+    {
+      "name": "Borya",
+      "serial": 54,
+      "cargo": false
+    },
+    {
+      "name": "Borli Mandala",
+      "serial": 55,
+      "cargo": false
+    },
+    {
+      "name": "Dahanu",
+      "serial": 56,
+      "cargo": false
+    },
+    {
+      "name": "Dabhol",
+      "serial": 57,
+      "cargo": true
+    },
+    {
+      "name": "Deogad",
+      "serial": 58,
+      "cargo": false
+    },
+    {
+      "name": "Dharamtar (Alibag)",
+      "serial": 59,
+      "cargo": true
+    },
+    {
+      "name": "Harnai",
+      "serial": 60,
+      "cargo": false
+    },
+    {
+      "name": "Jaigad",
+      "serial": 61,
+      "cargo": true
+    },
+    {
+      "name": "Jaitapur",
+      "serial": 62,
+      "cargo": false
+    },
+    {
+      "name": "Kalyan",
+      "serial": 63,
+      "cargo": false
+    },
+    {
+      "name": "Karanja",
+      "serial": 64,
+      "cargo": true
+    },
+    {
+      "name": "Kelshi",
+      "serial": 65,
+      "cargo": false
+    },
+    {
+      "name": "Kelwa-Mahim",
+      "serial": 66,
+      "cargo": false
+    },
+    {
+      "name": "Kirnapani",
+      "serial": 67,
+      "cargo": false
+    },
+    {
+      "name": "Kumbharu",
+      "serial": 68,
+      "cargo": false
+    },
+    {
+      "name": "Malvan",
+      "serial": 69,
+      "cargo": false
+    },
+    {
+      "name": "Mandad",
+      "serial": 70,
+      "cargo": false
+    },
+    {
+      "name": "Mandwa",
+      "serial": 71,
+      "cargo": false
+    },
+    {
+      "name": "Manori",
+      "serial": 72,
+      "cargo": false
+    },
+    {
+      "name": "Mora",
+      "serial": 73,
+      "cargo": false
+    },
+    {
+      "name": "Murud- Junjira",
+      "serial": 74,
+      "cargo": false
+    },
+    {
+      "name": "Nandgaon",
+      "serial": 75,
+      "cargo": false
+    },
+    {
+      "name": "Navapur",
+      "serial": 76,
+      "cargo": false
+    },
+    {
+      "name": "Nivati",
+      "serial": 77,
+      "cargo": false
+    },
+    {
+      "name": "Palshet",
+      "serial": 78,
+      "cargo": false
+    },
+    {
+      "name": "Purnagad",
+      "serial": 79,
+      "cargo": false
+    },
+    {
+      "name": "Rajpuri / Dighi",
+      "serial": 80,
+      "cargo": true
+    },
+    {
+      "name": "Ratnagiri",
+      "serial": 81,
+      "cargo": true
+    },
+    {
+      "name": "Redi",
+      "serial": 82,
+      "cargo": true
+    },
+    {
+      "name": "Revdanda",
+      "serial": 83,
+      "cargo": true
+    },
+    {
+      "name": "Rewas (Thal)",
+      "serial": 84,
+      "cargo": false
+    },
+    {
+      "name": "Satpati",
+      "serial": 85,
+      "cargo": false
+    },
+    {
+      "name": "Shirwardhan",
+      "serial": 86,
+      "cargo": false
+    },
+    {
+      "name": "Tarapur",
+      "serial": 87,
+      "cargo": false
+    },
+    {
+      "name": "Thane",
+      "serial": 88,
+      "cargo": false
+    },
+    {
+      "name": "Trombay",
+      "serial": 89,
+      "cargo": false
+    },
+    {
+      "name": "Ulwa-Belapur(Panvel)",
+      "serial": 90,
+      "cargo": true
+    },
+    {
+      "name": "Uttan",
+      "serial": 91,
+      "cargo": false
+    },
+    {
+      "name": "Vasai",
+      "serial": 92,
+      "cargo": false
+    },
+    {
+      "name": "Varoda (Tiwari)",
+      "serial": 93,
+      "cargo": false
+    },
+    {
+      "name": "Vengurla",
+      "serial": 94,
+      "cargo": false
+    },
+    {
+      "name": "Versova",
+      "serial": 95,
+      "cargo": false
+    },
+    {
+      "name": "Vijaydurg",
+      "serial": 96,
+      "cargo": false
+    }
+  ],
+  "Andhra Pradesh": [
+    {
+      "name": "Bhavanapadu (Mulapeta)",
+      "serial": 97,
+      "cargo": false
+    },
+    {
+      "name": "kalingapatnam",
+      "serial": 98,
+      "cargo": false
+    },
+    {
+      "name": "Gangavaram",
+      "serial": 99,
+      "cargo": true
+    },
+    {
+      "name": "Bheemunipatnam",
+      "serial": 100,
+      "cargo": false
+    },
+    {
+      "name": "Nakkapalli",
+      "serial": 101,
+      "cargo": false
+    },
+    {
+      "name": "Kakinada Anchorage Port / Kakinada Deepwater Port",
+      "serial": 102,
+      "cargo": true
+    },
+    {
+      "name": "Rava Port",
+      "serial": 103,
+      "cargo": true
+    },
+    {
+      "name": "Narasapur",
+      "serial": 104,
+      "cargo": false
+    },
+    {
+      "name": "Krishnapatnam Port",
+      "serial": 105,
+      "cargo": true
+    },
+    {
+      "name": "Machilipatnam",
+      "serial": 106,
+      "cargo": false
+    },
+    {
+      "name": "Vodarevu",
+      "serial": 107,
+      "cargo": false
+    },
+    {
+      "name": "Nizampatnam",
+      "serial": 108,
+      "cargo": false
+    },
+    {
+      "name": "Ramayyapatnam",
+      "serial": 109,
+      "cargo": false
+    },
+    {
+      "name": "K-SEZ Port(Kakinada SEZ Port)",
+      "serial": 110,
+      "cargo": false
+    },
+    {
+      "name": "Megavaram",
+      "serial": 111,
+      "cargo": false
+    }
+  ],
+  "Goa": [
+    {
+      "name": "Betul",
+      "serial": 112,
+      "cargo": false
+    },
+    {
+      "name": "Chapora",
+      "serial": 113,
+      "cargo": false
+    },
+    {
+      "name": "Panaji",
+      "serial": 114,
+      "cargo": true
+    },
+    {
+      "name": "Talpona",
+      "serial": 115,
+      "cargo": false
+    },
+    {
+      "name": "Tiracol",
+      "serial": 116,
+      "cargo": false
+    }
+  ],
+  "Karnataka": [
+    {
+      "name": "Belekeri",
+      "serial": 117,
+      "cargo": false
+    },
+    {
+      "name": "Bhatkal",
+      "serial": 118,
+      "cargo": false
+    },
+    {
+      "name": "Hangarkatta",
+      "serial": 119,
+      "cargo": false
+    },
+    {
+      "name": "Honnavar",
+      "serial": 120,
+      "cargo": false
+    },
+    {
+      "name": "Karwar",
+      "serial": 121,
+      "cargo": true
+    },
+    {
+      "name": "Kundapur",
+      "serial": 122,
+      "cargo": false
+    },
+    {
+      "name": "Malpe",
+      "serial": 123,
+      "cargo": false
+    },
+    {
+      "name": "Manki",
+      "serial": 124,
+      "cargo": false
+    },
+    {
+      "name": "Old Mangalore",
+      "serial": 125,
+      "cargo": true
+    },
+    {
+      "name": "Padubidri",
+      "serial": 126,
+      "cargo": false
+    },
+    {
+      "name": "Pavinakurve",
+      "serial": 127,
+      "cargo": false
+    },
+    {
+      "name": "Tadadi",
+      "serial": 128,
+      "cargo": false
+    },
+    {
+      "name": "Keni",
+      "serial": 129,
+      "cargo": false
+    }
+  ],
+  "Lakshadweep": [
+    {
+      "name": "Agatti",
+      "serial": 130,
+      "cargo": true
+    },
+    {
+      "name": "Amini",
+      "serial": 131,
+      "cargo": false
+    },
+    {
+      "name": "Androth",
+      "serial": 132,
+      "cargo": false
+    },
+    {
+      "name": "Bitra",
+      "serial": 133,
+      "cargo": false
+    },
+    {
+      "name": "Chetlat",
+      "serial": 134,
+      "cargo": false
+    },
+    {
+      "name": "Kadmat",
+      "serial": 135,
+      "cargo": false
+    },
+    {
+      "name": "Kalpeni",
+      "serial": 136,
+      "cargo": false
+    },
+    {
+      "name": "Kavaratti",
+      "serial": 137,
+      "cargo": false
+    },
+    {
+      "name": "Kiltan",
+      "serial": 138,
+      "cargo": false
+    },
+    {
+      "name": "Minicoy",
+      "serial": 139,
+      "cargo": false
+    }
+  ],
+  "Andaman and Nicobar Islands": [
+    {
+      "name": "Campbell Bay",
+      "serial": 140,
+      "cargo": true
+    },
+    {
+      "name": "Chowra",
+      "serial": 141,
+      "cargo": false
+    },
+    {
+      "name": "Cinque & South cinque Islands",
+      "serial": 142,
+      "cargo": false
+    },
+    {
+      "name": "Diglipur(Port Cornwalis)",
+      "serial": 143,
+      "cargo": true
+    },
+    {
+      "name": "Duong Creek",
+      "serial": 144,
+      "cargo": false
+    },
+    {
+      "name": "East Island",
+      "serial": 145,
+      "cargo": false
+    },
+    {
+      "name": "Swaraj Dweep (Havelock)",
+      "serial": 146,
+      "cargo": true
+    },
+    {
+      "name": "Hut Bay",
+      "serial": 147,
+      "cargo": true
+    },
+    {
+      "name": "Katchal (East Bay)",
+      "serial": 148,
+      "cargo": true
+    },
+    {
+      "name": "Kondul",
+      "serial": 149,
+      "cargo": false
+    },
+    {
+      "name": "Macpherson ( Jolly bouy)",
+      "serial": 150,
+      "cargo": false
+    },
+    {
+      "name": "Car Nicobar (East)",
+      "serial": 151,
+      "cargo": true
+    },
+    {
+      "name": "Mayabunder",
+      "serial": 152,
+      "cargo": true
+    },
+    {
+      "name": "Port Meadow",
+      "serial": 153,
+      "cargo": false
+    },
+    {
+      "name": "Mus Car Nicobar (West)",
+      "serial": 154,
+      "cargo": false
+    },
+    {
+      "name": "Nancowry Harbour(Camotra)",
+      "serial": 155,
+      "cargo": true
+    },
+    {
+      "name": "Shaheed Dweep (Neil Island)",
+      "serial": 156,
+      "cargo": true
+    },
+    {
+      "name": "Phollmilow",
+      "serial": 157,
+      "cargo": false
+    },
+    {
+      "name": "Shri Vijayapuram (Port Blair)",
+      "serial": 158,
+      "cargo": true
+    },
+    {
+      "name": "Rangat(Elephinston Horbour)",
+      "serial": 159,
+      "cargo": true
+    },
+    {
+      "name": "South Bay",
+      "serial": 160,
+      "cargo": false
+    },
+    {
+      "name": "Teressa",
+      "serial": 161,
+      "cargo": false
+    },
+    {
+      "name": "Tillanchong",
+      "serial": 162,
+      "cargo": false
+    },
+    {
+      "name": "Tillanchong (Castle Bay)",
+      "serial": 163,
+      "cargo": false
+    }
+  ],
+  "Tamil Nadu": [
+    {
+      "name": "Colachel",
+      "serial": 164,
+      "cargo": false
+    },
+    {
+      "name": "Cuddalore",
+      "serial": 165,
+      "cargo": true
+    },
+    {
+      "name": "Ennore Minor Port",
+      "serial": 166,
+      "cargo": false
+    },
+    {
+      "name": "Kanyakumari",
+      "serial": 167,
+      "cargo": false
+    },
+    {
+      "name": "Kattupalli",
+      "serial": 168,
+      "cargo": true
+    },
+    {
+      "name": "Koodankulam",
+      "serial": 169,
+      "cargo": true
+    },
+    {
+      "name": "Thirukkadaiyur",
+      "serial": 170,
+      "cargo": true
+    },
+    {
+      "name": "Nagapattinam",
+      "serial": 171,
+      "cargo": true
+    },
+    {
+      "name": "Pamban",
+      "serial": 172,
+      "cargo": false
+    },
+    {
+      "name": "Thiruchopuram",
+      "serial": 173,
+      "cargo": false
+    },
+    {
+      "name": "PY-3 Oil field",
+      "serial": 174,
+      "cargo": false
+    },
+    {
+      "name": "Rameswaram",
+      "serial": 175,
+      "cargo": false
+    },
+    {
+      "name": "Panaiyur",
+      "serial": 176,
+      "cargo": false
+    },
+    {
+      "name": "Silambimanglam",
+      "serial": 177,
+      "cargo": false
+    },
+    {
+      "name": "Parangipettai",
+      "serial": 178,
+      "cargo": false
+    },
+    {
+      "name": "Thirukkuvilai",
+      "serial": 179,
+      "cargo": false
+    },
+    {
+      "name": "Udangudi",
+      "serial": 180,
+      "cargo": false
+    }
+  ],
+  "Dadra and Nagar Haveli and Daman and Diu": [
+    {
+      "name": "Daman",
+      "serial": 181,
+      "cargo": false
+    },
+    {
+      "name": "Diu",
+      "serial": 182,
+      "cargo": false
+    }
+  ],
+  "Odisha": [
+    {
+      "name": "Gopalpur",
+      "serial": 183,
+      "cargo": true
+    },
+    {
+      "name": "Bahabalpur",
+      "serial": 184,
+      "cargo": false
+    },
+    {
+      "name": "Bahudamuhan (Sone pur)",
+      "serial": 185,
+      "cargo": false
+    },
+    {
+      "name": "Palur",
+      "serial": 186,
+      "cargo": false
+    },
+    {
+      "name": "Baliharichandi",
+      "serial": 187,
+      "cargo": false
+    },
+    {
+      "name": "Astaranga",
+      "serial": 188,
+      "cargo": false
+    },
+    {
+      "name": "Jatadhar Muhan",
+      "serial": 189,
+      "cargo": false
+    },
+    {
+      "name": "Bichitrapur (Talashari)",
+      "serial": 190,
+      "cargo": false
+    },
+    {
+      "name": "Dhamra",
+      "serial": 191,
+      "cargo": true
+    },
+    {
+      "name": "Chudamani",
+      "serial": 192,
+      "cargo": false
+    },
+    {
+      "name": "Inchudi",
+      "serial": 193,
+      "cargo": false
+    },
+    {
+      "name": "Chandipur",
+      "serial": 194,
+      "cargo": false
+    },
+    {
+      "name": "Subanarekha Mouth (Kirtania )",
+      "serial": 195,
+      "cargo": false
+    },
+    {
+      "name": "Riverine",
+      "serial": 196,
+      "cargo": false
+    }
+  ],
+  "Kerala": [
+    {
+      "name": "Vizhinjam",
+      "serial": 197,
+      "cargo": false
+    },
+    {
+      "name": "Valiyathura(Thiruvananthapuram)",
+      "serial": 198,
+      "cargo": false
+    },
+    {
+      "name": "Kollam(Thankassery)",
+      "serial": 199,
+      "cargo": false
+    },
+    {
+      "name": "Neendakara",
+      "serial": 200,
+      "cargo": false
+    },
+    {
+      "name": "Alappuzha",
+      "serial": 201,
+      "cargo": false
+    },
+    {
+      "name": "Kodungallore(Munambam)",
+      "serial": 202,
+      "cargo": false
+    },
+    {
+      "name": "Ponnani",
+      "serial": 203,
+      "cargo": false
+    },
+    {
+      "name": "Kozhikkode",
+      "serial": 204,
+      "cargo": true
+    },
+    {
+      "name": "Beypore",
+      "serial": 205,
+      "cargo": true
+    },
+    {
+      "name": "Thalassery",
+      "serial": 206,
+      "cargo": false
+    },
+    {
+      "name": "Kannur",
+      "serial": 207,
+      "cargo": false
+    },
+    {
+      "name": "Kasaragod",
+      "serial": 208,
+      "cargo": false
+    },
+    {
+      "name": "Neeleswaram",
+      "serial": 209,
+      "cargo": false
+    },
+    {
+      "name": "Azhikkal",
+      "serial": 210,
+      "cargo": true
+    },
+    {
+      "name": "Kayamkulam",
+      "serial": 211,
+      "cargo": false
+    },
+    {
+      "name": "Vadakara",
+      "serial": 212,
+      "cargo": false
+    },
+    {
+      "name": "Manjeswaram",
+      "serial": 213,
+      "cargo": false
+    }
+  ],
+  "Puducherry": [
+    {
+      "name": "Puducherry",
+      "serial": 214,
+      "cargo": false
+    },
+    {
+      "name": "Karaikal",
+      "serial": 215,
+      "cargo": true
+    },
+    {
+      "name": "Chemplast Sanmar (Karaikal)",
+      "serial": 216,
+      "cargo": true
+    }
+  ],
+  "West Bengal": [
+    {
+      "name": "Tajpur",
+      "serial": 217,
+      "cargo": false
+    }
+  ]
+}

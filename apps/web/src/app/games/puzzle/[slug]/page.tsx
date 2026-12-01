@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MapPuzzle } from "@/components/MapPuzzle";
 import { PUZZLES, getPuzzle } from "@/lib/puzzles";
@@ -18,6 +19,8 @@ export default async function PuzzlePage({ params }: { params: Promise<{ slug: s
   if (!def) notFound();
 
   return (
+    <>
+    {slug === "india-states" && <Link className="mx-auto block max-w-6xl px-4 pt-4 text-brand-400" href="/india/coasts">Study India’s coastal divisions and ports →</Link>}
     <MapPuzzle
       title={def.title}
       noun={def.noun}
@@ -29,5 +32,6 @@ export default async function PuzzlePage({ params }: { params: Promise<{ slug: s
       facts={def.facts}
       progressId={def.slug}
     />
+    </>
   );
 }
