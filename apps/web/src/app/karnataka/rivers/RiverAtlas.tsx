@@ -42,6 +42,7 @@ export default function RiverAtlas() {
   const [districts,setDistricts]=useState(false),[parks,setParks]=useState(false),[whole,setWhole]=useState(false);
   const [focus,setFocus]=useState(false),[full,setFull]=useState(false);
   const [question,setQuestion]=useState<number|null>(null),[feedback,setFeedback]=useState("");
+  const wantsFullscreen=useRef(false);
   const el=useRef<HTMLDivElement>(null);
   const rivers=water.rivers.filter(r=>r.system===system);
   const dams=water.dams.filter(d=>rivers.some(r=>r.name===d.river));
@@ -71,13 +72,28 @@ export default function RiverAtlas() {
   useEffect(()=>{
     if(!full)return;
     const previous=document.body.style.overflow;document.body.style.overflow="hidden";
-    const esc=(e:KeyboardEvent)=>{if(e.key==="Escape")setFull(false);};
-    const sync=()=>{if(!document.fullscreenElement)setFull(false);};
+    const esc=(e:KeyboardEvent)=>{if(e.key==="Escape"){wantsFullscreen.current=false;setFull(false);}};
+    const sync=()=>{if(!document.fullscreenElement){wantsFullscreen.current=false;setFull(false);}};
     window.addEventListener("keydown",esc);document.addEventListener("fullscreenchange",sync);
     return ()=>{document.body.style.overflow=previous;window.removeEventListener("keydown",esc);document.removeEventListener("fullscreenchange",sync);};
   },[full]);
-  function fullscreen(){if(full){setFull(false);if(document.fullscreenElement===el.current)void document.exitFullscreen().catch(()=>{});}
-    else {setFull(true);void el.current?.requestFullscreen?.().catch(()=>{});}}
+  async function fullscreen() {
+    const element = el.current;
+    if (!element) return;
+    wantsFullscreen.current = !full;
+    setFull(!full);
+    if (full) {
+      if (document.fullscreenElement === element) await document.exitFullscreen().catch(()=>{});
+      return;
+    }
+    try {
+      await element.requestFullscreen?.();
+      // A quick second tap can arrive before the browser enters its top layer.
+      if (!wantsFullscreen.current && document.fullscreenElement === element) {
+        await document.exitFullscreen();
+      }
+    } catch { /* Keep the expanded viewport on browsers that disallow native fullscreen. */ }
+  }
   return <div ref={el} className={full?"fixed inset-0 z-[9999] h-[100dvh] overflow-auto bg-ink-950 p-2":"card"}>
     <div className="flex flex-wrap items-center gap-2">
       <label>System <select className="rounded bg-ink-800 p-2" value={system} onChange={e=>changeSystem(e.target.value)}>{systems.map(s=><option key={s}>{s}</option>)}</select></label>
