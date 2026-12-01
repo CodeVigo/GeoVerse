@@ -174,6 +174,7 @@ export function RegionGlobe3D({ entityType, name, iso3, neighbors, riversUrl }: 
 
   const [status, setStatus] = useState<"loading" | "ready" | "empty" | "unsupported">("loading");
   const [layer, setLayer] = useState<LayerMode>("satellite");
+  const activeLayerRef = useRef<LayerMode>(layer);
   const [showDistricts, setShowDistricts] = useState(true);
   // Rivers are OFF by default — only animate when the user presses "Rivers".
   const [showRivers, setShowRivers] = useState(false);
@@ -184,9 +185,10 @@ export function RegionGlobe3D({ entityType, name, iso3, neighbors, riversUrl }: 
 
   // ── Layer mode: flip imagery visibility ───────────────────────────────
   const applyLayer = useCallback((mode: LayerMode) => {
+    activeLayerRef.current = mode;
     const { satellite, topo, physical } = layersRef.current;
     if (satellite) satellite.show = mode === "satellite";
-    if (topo) topo.show = mode === "topographic";
+    if (topo) topo.show = mode !== "satellite";
     if (physical) physical.show = mode === "physical";
     viewerRef.current?.scene.requestRender();
   }, []);
@@ -236,6 +238,7 @@ export function RegionGlobe3D({ entityType, name, iso3, neighbors, riversUrl }: 
     if (!ref.current) return;
     let viewer: Viewer | null = null;
     let cancelled = false;
+    let sizeObserver: ResizeObserver | undefined;
     let handler: ScreenSpaceEventHandler | null = null;
 
     (async () => {
@@ -291,16 +294,20 @@ export function RegionGlobe3D({ entityType, name, iso3, neighbors, riversUrl }: 
         if (!cancelled) setStatus("unsupported");
       });
       scene.globe.depthTestAgainstTerrain = true;
-      // Keep imagery crisp but bound GPU cost: render up to ~2× density on
-      // desktop and ~1.5× on phones (where devicePixelRatio is often 3×).
-      const dpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
-      const isMobile =
-        typeof window !== "undefined" && Math.min(window.innerWidth, window.innerHeight) < 700;
-      const targetRatio = isMobile ? 1.5 : 2;
-      viewer.resolutionScale = Math.min(1, targetRatio / dpr);
-      // Lower = sharper tiles (more detail). These maps are static (render-on-
-      // demand), so the extra tiles load once; phones use a lighter value.
-      scene.globe.maximumScreenSpaceError = isMobile ? 2.0 : 1.4;
+      // Use native density on small screens while limiting large canvases to 4 MP.
+      const mapElement = ref.current;
+      const updateDensity = () => {
+        if (!viewer || viewer.isDestroyed() || !mapElement) return;
+        const pixels = Math.max(1, mapElement.clientWidth * mapElement.clientHeight);
+        const dpr = window.devicePixelRatio || 1;
+        viewer.resolutionScale = Math.min(1, Math.sqrt(4_000_000 / pixels) / dpr);
+        viewer.resize();
+        scene.requestRender();
+      };
+      updateDensity();
+      sizeObserver = new ResizeObserver(updateDensity);
+      sizeObserver.observe(mapElement!);
+      scene.globe.maximumScreenSpaceError = 1;
       if (scene.skyAtmosphere) scene.skyAtmosphere.show = false;
       scene.globe.showGroundAtmosphere = false;
       // The globe is clipped to this region + neighbours, so everything else
@@ -352,21 +359,24 @@ export function RegionGlobe3D({ entityType, name, iso3, neighbors, riversUrl }: 
 
       // Physical + topographic overlays (best-effort over corporate proxy).
       try {
-        const physical = viewer.imageryLayers.addImageryProvider(
-          new UrlTemplateImageryProvider({ url: ESRI_PHYSICAL, maximumLevel: 8 }),
-        );
-        physical.show = false;
-        layersRef.current.physical = physical;
         const topo = viewer.imageryLayers.addImageryProvider(
           new UrlTemplateImageryProvider({ url: ESRI_TOPO, maximumLevel: 19 }),
         );
         topo.show = false;
         layersRef.current.topo = topo;
+        // At closer scales let the underlying topographic tiles supply detail.
+        const physical = new ImageryLayer(
+          new UrlTemplateImageryProvider({ url: ESRI_PHYSICAL, maximumLevel: 8 }),
+          { maximumTerrainLevel: 8 },
+        );
+        viewer.imageryLayers.add(physical);
+        physical.show = false;
+        layersRef.current.physical = physical;
       } catch {
         /* blocked — Natural Earth still shows */
       }
 
-      applyLayer(layer);
+      applyLayer(activeLayerRef.current);
 
       // With a Cesium Ion token, upgrade the satellite layer to high-res Bing
       // aerial (sharp deep-zoom detail) layered above ESRI, plus real 3D terrain.
@@ -376,7 +386,7 @@ export function RegionGlobe3D({ entityType, name, iso3, neighbors, riversUrl }: 
             if (!viewer || viewer.isDestroyed()) return;
             const bingLayer = viewer.imageryLayers.addImageryProvider(bing);
             layersRef.current.satellite = bingLayer; // ESRI stays underneath as fallback
-            applyLayer(layer);
+            applyLayer(activeLayerRef.current);
             viewer.scene.requestRender();
           })
           .catch(() => void 0);
@@ -744,6 +754,7 @@ export function RegionGlobe3D({ entityType, name, iso3, neighbors, riversUrl }: 
 
     return () => {
       cancelled = true;
+      sizeObserver?.disconnect();
       handler?.destroy();
       if (viewer && !viewer.isDestroyed()) viewer.destroy();
       viewerRef.current = null;
