@@ -61,6 +61,7 @@ export default function Atlas() {
       </section>
     </div>
     {!coastal && <section className="card mt-5"><h2 className="section-title">Non-major port directory</h2>
+      <a href="/karnataka/ports" className="my-2 block font-semibold text-brand-400">Open the Karnataka-only map with all 13 non-major ports →</a>
       <p>All 217 numbered entries in the Ministry’s register dated 31 March 2025. A listing records notified port limits. Some entries serve ferries, fishing or projects. Cargo activity varies by year. Kakinada anchorage and deepwater facilities share one serial number. The cargo label identifies entries starred by the Ministry for FY 2024–25.</p>
       <div className="my-4 grid gap-3 sm:grid-cols-2"><label>State or union territory<select className="block w-full rounded-lg bg-ink-800 p-2" value={state} onChange={e=>setState(e.target.value)}><option value="">All states and UTs</option>{entries.map(([s])=><option key={s}>{s}</option>)}</select></label>
       <label>Search ports<input className="block w-full rounded-lg bg-ink-800 p-2" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Try Malpe or Karaikal"/></label></div>

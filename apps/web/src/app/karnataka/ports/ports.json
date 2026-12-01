@@ -1,0 +1,106 @@
+[
+  {
+    "name": "Karwar",
+    "lng": 74.12,
+    "lat": 14.82,
+    "district": 0,
+    "fact": "Uttara Kannada district, near the Kali estuary. Locate it just south of Goa.",
+    "cargo": true
+  },
+  {
+    "name": "Belekeri",
+    "lng": 74.26,
+    "lat": 14.7,
+    "district": 0,
+    "fact": "A port near Ankola, south of Karwar. The national register lists Belekeri and neighbouring Keni separately.",
+    "cargo": false
+  },
+  {
+    "name": "Keni",
+    "lng": 74.193,
+    "lat": 14.692,
+    "district": 0,
+    "fact": "Greenfield port site near Belekeri. A notified project site can appear in the register before regular cargo operations begin.",
+    "cargo": false
+  },
+  {
+    "name": "Tadadi",
+    "lng": 74.35,
+    "lat": 14.52,
+    "district": 0,
+    "fact": "Also called Tadri, at the mouth of the Aghanashini River near Kumta. Remember the Tadadi\u2013Aghanashini ferry crossing.",
+    "cargo": false
+  },
+  {
+    "name": "Pavinakurve",
+    "lng": 74.415,
+    "lat": 14.314,
+    "district": 0,
+    "fact": "Also written Pavinkurve. The Maritime Board identifies this greenfield site north of Honnavar separately from Honnavar port.",
+    "cargo": false
+  },
+  {
+    "name": "Honnavar",
+    "lng": 74.44,
+    "lat": 14.275,
+    "district": 0,
+    "fact": "Also written Honavar, by the Sharavathi estuary. Match Honnavar with Sharavathi and Tadadi with Aghanashini.",
+    "cargo": false
+  },
+  {
+    "name": "Manki",
+    "lng": 74.478,
+    "lat": 14.143,
+    "district": 0,
+    "fact": "A notified site on the Honnavar\u2013Bhatkal stretch. Find it south of the Sharavathi estuary.",
+    "cargo": false
+  },
+  {
+    "name": "Bhatkal",
+    "lng": 74.53,
+    "lat": 13.97,
+    "district": 0,
+    "fact": "Fishing harbour near Bhatkal lighthouse, on the southern part of the district coast.",
+    "cargo": false
+  },
+  {
+    "name": "Kundapur",
+    "lng": 74.675,
+    "lat": 13.633,
+    "district": 1,
+    "fact": "Also called Kundapura or Gangolli. Locate this estuarine harbour north of Hangarkatta and Malpe.",
+    "cargo": false
+  },
+  {
+    "name": "Hangarkatta",
+    "lng": 74.7,
+    "lat": 13.45,
+    "district": 1,
+    "fact": "At the mouth of the Sita River. The Maritime Board records wooden jetties and shipbuilding activity here.",
+    "cargo": false
+  },
+  {
+    "name": "Malpe",
+    "lng": 74.7,
+    "lat": 13.35,
+    "district": 1,
+    "fact": "Fishing harbour in Udupi district. St Mary\u2019s Islands lie offshore.",
+    "cargo": false
+  },
+  {
+    "name": "Padubidri",
+    "lng": 74.76,
+    "lat": 13.14,
+    "district": 1,
+    "fact": "The southernmost Udupi district entry on this map, between Malpe and New Mangalore. The marker indicates the coastal locality.",
+    "cargo": false
+  },
+  {
+    "name": "Old Mangalore",
+    "lng": 74.84,
+    "lat": 12.85,
+    "district": 2,
+    "fact": "By the Netravati\u2013Gurupura estuary. New Mangalore at Panambur lies farther north.",
+    "cargo": true
+  }
+]

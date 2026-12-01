@@ -21,6 +21,7 @@ export default async function PuzzlePage({ params }: { params: Promise<{ slug: s
   return (
     <>
     {slug === "india-states" && <Link className="mx-auto block max-w-6xl px-4 pt-4 text-brand-400" href="/india/coasts">Study India’s coastal divisions and ports →</Link>}
+    {slug === "karnataka-districts" && <Link className="mx-auto block max-w-6xl px-4 pt-4 text-brand-400" href="/karnataka/ports">Explore Karnataka’s coast and 13 ports →</Link>}
     <MapPuzzle
       title={def.title}
       noun={def.noun}

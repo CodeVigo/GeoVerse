@@ -16,6 +16,8 @@ const RegionGlobe3D = dynamic(
 );
 
 // Geographic entities that have boundary polygons we can render in 3D.
+const KarnatakaPorts = dynamic(() => import("@/app/karnataka/ports/KarnatakaPorts"));
+
 const GEO_TYPES = new Set(["COUNTRY", "STATE", "UNION_TERRITORY", "DISTRICT"]);
 
 // Related-entity types that get their own rich sections (so they're excluded
@@ -85,6 +87,7 @@ const STAT_FIELDS: Record<string, string[]> = {
 };
 
 export function EntityDetailView({ entity }: { entity: EntityDetail }) {
+  const [portMap,setPortMap] = useState(false);
   const { mode, toggle } = useMode();
   const profile = (entity.profile ?? {}) as Record<string, unknown>;
   const iso3 = (profile.iso3 as string) ?? null;
@@ -502,14 +505,15 @@ export function EntityDetailView({ entity }: { entity: EntityDetail }) {
   const mapBlock = GEO_TYPES.has(entity.type) ? (
     <div className="mt-6">
       {entity.slug === "india" && <Link href="/india/coasts" className="card card-hover mb-3 block font-semibold text-brand-400">Explore India’s coastal divisions and ports →</Link>}
-      <RegionGlobe3D
+      {entity.slug === "karnataka" && <div className="mb-3 flex flex-wrap gap-2"><button className="chip py-2" aria-pressed={!portMap} onClick={()=>setPortMap(false)}>District map</button><button className="chip py-2" aria-pressed={portMap} onClick={()=>setPortMap(true)}>Coast and 13 ports</button></div>}
+      {entity.slug === "karnataka" && portMap ? <KarnatakaPorts/> : <RegionGlobe3D
         key={entity.slug}
         entityType={entity.type}
         name={entity.name}
         iso3={iso3}
         neighbors={neighborNames}
         riversUrl={entity.slug === "karnataka" ? "/geo/karnataka-rivers.geojson" : undefined}
-      />
+      />}
     </div>
   ) : null;
 
