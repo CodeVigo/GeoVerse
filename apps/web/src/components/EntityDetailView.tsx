@@ -501,6 +501,7 @@ export function EntityDetailView({ entity }: { entity: EntityDetail }) {
 
   const mapBlock = GEO_TYPES.has(entity.type) ? (
     <div className="mt-6">
+      {entity.slug === "india" && <Link href="/india/coasts" className="card card-hover mb-3 block font-semibold text-brand-400">Explore India’s coastal divisions and ports →</Link>}
       <RegionGlobe3D
         key={entity.slug}
         entityType={entity.type}
