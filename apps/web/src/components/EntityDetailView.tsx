@@ -505,14 +505,13 @@ export function EntityDetailView({ entity }: { entity: EntityDetail }) {
   const mapBlock = GEO_TYPES.has(entity.type) ? (
     <div className="mt-6">
       {entity.slug === "india" && <Link href="/india/coasts" className="card card-hover mb-3 block font-semibold text-brand-400">Explore India’s coastal divisions and ports →</Link>}
-      {entity.slug === "karnataka" && <div className="mb-3 flex flex-wrap gap-2"><button className="chip py-2" aria-pressed={!portMap} onClick={()=>setPortMap(false)}>District map</button><button className="chip py-2" aria-pressed={portMap} onClick={()=>setPortMap(true)}>Coast and 13 ports</button></div>}
+      {entity.slug === "karnataka" && <div className="mb-3 flex flex-wrap gap-2"><button className="chip py-2" aria-pressed={!portMap} onClick={()=>setPortMap(false)}>District map</button><button className="chip py-2" aria-pressed={portMap} onClick={()=>setPortMap(true)}>Coast and 13 ports</button><Link className="chip py-2 text-brand-400" href="/karnataka/rivers">Rivers, dams and parks →</Link></div>}
       {entity.slug === "karnataka" && portMap ? <KarnatakaPorts/> : <RegionGlobe3D
         key={entity.slug}
         entityType={entity.type}
         name={entity.name}
         iso3={iso3}
         neighbors={neighborNames}
-        riversUrl={entity.slug === "karnataka" ? "/geo/karnataka-rivers.geojson" : undefined}
       />}
     </div>
   ) : null;

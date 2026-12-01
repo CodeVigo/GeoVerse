@@ -1,0 +1,23 @@
+import Link from "next/link";
+import RiverAtlas from "./RiverAtlas";
+
+export const metadata = {title:"Karnataka river atlas · GeoVerse"};
+export default function RiversPage() {
+  return <main className="mx-auto max-w-7xl px-3 py-6 text-slate-200">
+    <Link className="text-brand-400" href="/karnataka">← Karnataka</Link>
+    <h1 className="mt-3 text-3xl font-bold">Karnataka river atlas</h1>
+    <p className="my-3">Choose a river system. Follow an arrow downstream, tap a tributary to see where it joins, or select a dam to explore the water behind it.</p>
+    <RiverAtlas/>
+    <details className="card mt-4 text-sm"><summary className="cursor-pointer font-semibold">Map sources and coverage</summary>
+      <p className="my-2">These 18 selected channels are simplified from surveyed network data and clipped near Karnataka. A line can continue beyond the frame. Dots mark mapped river junctions; bars locate dams approximately. The Hemavathi and Tungabhadra bars mark the mapped reservoir outlet. Reservoir outlines represent mapped extents and do not show current water levels. An outline is available for ten of the eleven dams.</p>
+      <div className="flex flex-wrap gap-3 text-brand-400 underline">{[
+        ["CWC river network","https://nwdp.nwic.gov.in/dataset/river-line"],
+        ["CWC reservoir outlines","https://nwdp.nwic.gov.in/dataset/reservoir"],
+        ["CWC dam locations","https://nwdp.nwic.gov.in/dataset/dam"],
+        ["National Register of Specified Dams","https://dharma.cwc.gov.in/dharma/public/uploads/front_upload_file/174860534186541140.pdf"],
+        ["National park boundaries (2022 layer)","https://livingatlas.esri.in/server1/rest/services/Wildlife/IN_WildlifeProtectedAreas_2022/MapServer/0"],
+        ["Mysuru district • Kabini and Kaveri","https://mysore.nic.in/en/tourist-place/kabini-or-kapila-river/"]
+      ].map(([label,url])=><a key={url} href={url}>{label}</a>)}</div>
+    </details>
+  </main>;
+}

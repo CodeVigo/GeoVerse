@@ -58,24 +58,8 @@ const ESRI_PHYSICAL =
 
 type LayerMode = "satellite" | "physical" | "topographic";
 
-// Distinct border colours so adjacent districts/states are easy to tell apart.
-const BORDER_PALETTE = [
-  "#f87171", "#fbbf24", "#34d399", "#60a5fa", "#c084fc", "#f472b6",
-  "#fb923c", "#22d3ee", "#a3e635", "#e879f9", "#2dd4bf", "#facc15",
-];
-
-interface RiverInfo {
-  name: string;
-  slug: string;
-  summary: string;
-  origin: string;
-  mouth: string;
-  lengthKm: number;
-  flow: string[];
-}
-
 interface Selected {
-  kind: "district" | "river";
+  kind: "district";
   name: string;
   slug: string;
   summary?: string;
@@ -154,11 +138,9 @@ interface Props {
   name: string;
   iso3?: string | null;
   neighbors?: string[];
-  // When set, river paths are drawn + animated and become clickable.
-  riversUrl?: string;
 }
 
-export function RegionGlobe3D({ entityType, name, iso3, neighbors, riversUrl }: Props) {
+export function RegionGlobe3D({ entityType, name, iso3, neighbors }: Props) {
   const router = useRouter();
   const ref = useRef<HTMLDivElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -168,16 +150,11 @@ export function RegionGlobe3D({ entityType, name, iso3, neighbors, riversUrl }: 
     topo?: ImageryLayer;
     physical?: ImageryLayer;
   }>({});
-  const districtLabelsRef = useRef<Entity[]>([]);
-  const riverEntitiesRef = useRef<Entity[]>([]);
-  const riverInfoRef = useRef<Record<string, RiverInfo>>({});
-
+  const districtOverlayRef = useRef<Entity[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "empty" | "unsupported">("loading");
   const [layer, setLayer] = useState<LayerMode>("satellite");
   const activeLayerRef = useRef<LayerMode>(layer);
-  const [showDistricts, setShowDistricts] = useState(true);
-  // Rivers are OFF by default — only animate when the user presses "Rivers".
-  const [showRivers, setShowRivers] = useState(false);
+  const [showDistricts, setShowDistricts] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [selected, setSelected] = useState<Selected | null>(null);
 
@@ -195,20 +172,10 @@ export function RegionGlobe3D({ entityType, name, iso3, neighbors, riversUrl }: 
 
   useEffect(() => applyLayer(layer), [layer, applyLayer, status]);
 
-  // Physical maps are about terrain + water — auto-surface the rivers there.
   useEffect(() => {
-    if (layer === "physical" && riversUrl) setShowRivers(true);
-  }, [layer, riversUrl]);
-
-  useEffect(() => {
-    for (const e of districtLabelsRef.current) e.show = showDistricts;
+    for (const e of districtOverlayRef.current) e.show = showDistricts;
     viewerRef.current?.scene.requestRender();
   }, [showDistricts, status]);
-
-  useEffect(() => {
-    for (const e of riverEntitiesRef.current) e.show = showRivers;
-    viewerRef.current?.scene.requestRender();
-  }, [showRivers, status]);
 
   // ── Fullscreen ─────────────────────────────────────────────────────────
   const toggleFullscreen = useCallback(() => {
@@ -407,8 +374,8 @@ export function RegionGlobe3D({ entityType, name, iso3, neighbors, riversUrl }: 
         const c = Color.fromCssColorString(NEIGHBOR_COLORS[gi % NEIGHBOR_COLORS.length]);
         const ctxFc: GeoJson = { type: "FeatureCollection", features: group.features };
         const ctxDs = await GeoJsonDataSource.load(ctxFc as never, {
-          stroke: c.withAlpha(0.95),
-          fill: c.withAlpha(0.28),
+          stroke: c.withAlpha(0.5),
+          fill: c.withAlpha(0.06),
           strokeWidth: 2.5,
           clampToGround: true,
         });
@@ -441,46 +408,23 @@ export function RegionGlobe3D({ entityType, name, iso3, neighbors, riversUrl }: 
         });
       }
 
-      // Draw sub-region borders as THICK coloured ground polylines (one colour
-      // per district/state) so adjacent regions are easy to tell apart — with a
-      // dark casing underneath for contrast against any imagery.
-      const drawColoredBorders = (
-        feats: GeoFeature[],
-        keyOf: (f: GeoFeature) => string,
-        width: number,
-      ) => {
-        const groups = new Map<string, GeoFeature[]>();
-        for (const f of feats) {
-          const k = keyOf(f) || `_${groups.size}`;
-          if (!groups.has(k)) groups.set(k, []);
-          groups.get(k)!.push(f);
-        }
-        let i = 0;
-        for (const [, fs] of groups) {
-          const c = Color.fromCssColorString(BORDER_PALETTE[i % BORDER_PALETTE.length]);
-          i++;
-          for (const f of fs) {
-            for (const flat of polygonRings(f)) {
-              const positions = Cartesian3.fromDegreesArray(flat);
-              viewer!.entities.add({
-                polyline: {
-                  positions,
-                  width: width + 3,
-                  material: Color.BLACK.withAlpha(0.5),
-                  clampToGround: true,
-                },
-              });
-              viewer!.entities.add({
-                polyline: { positions, width, material: c, clampToGround: true },
-              });
-            }
+      // The Districts switch controls both the lines and the names.
+      districtOverlayRef.current = [];
+      if (isState) {
+        for (const feature of features) {
+          for (const ring of polygonRings(feature)) {
+            const border = viewer.entities.add({
+              show: showDistricts,
+              polyline: {
+                positions: Cartesian3.fromDegreesArray(ring),
+                width: 1,
+                material: Color.WHITE.withAlpha(0.32),
+                clampToGround: true,
+              },
+            });
+            districtOverlayRef.current.push(border);
           }
         }
-      };
-
-      if (isState) {
-        // Karnataka etc.: colour each DISTRICT border distinctly.
-        drawColoredBorders(features, (f) => (f.properties.district as string) ?? "", 4);
       } else {
         const isIndia = (iso3 ?? "").toUpperCase() === "IND" || name.toLowerCase() === "india";
         if (isIndia) {
@@ -492,33 +436,23 @@ export function RegionGlobe3D({ entityType, name, iso3, neighbors, riversUrl }: 
             .catch(() => ({ type: "FeatureCollection", features: [] }) as GeoJson);
           if (cancelled || !viewer || viewer.isDestroyed()) return;
           const ds = await GeoJsonDataSource.load(indiaData as never, {
-            stroke: Color.fromCssColorString("#5eead4"),
-            fill: Color.fromCssColorString("#2dd4bf").withAlpha(0.04),
+            stroke: Color.TRANSPARENT,
+            fill: Color.TRANSPARENT,
             strokeWidth: 2.5,
             clampToGround: true,
           });
           if (cancelled || !viewer || viewer.isDestroyed()) return;
           viewer.dataSources.add(ds);
 
-          // GeoJsonDataSource polygon outlines render as 1px hairlines on most
-          // GPUs (a Cesium limitation), so the state borders were invisible.
-          // Draw them as real THICK ground polylines with a dark casing so the
-          // states are clearly separated over any imagery.
-          const stateBorder = Color.fromCssColorString("#5eead4");
-          for (const f of indiaData.features) {
-            for (const flat of polygonRings(f)) {
-              const positions = Cartesian3.fromDegreesArray(flat);
-              viewer.entities.add({
-                polyline: {
-                  positions,
-                  width: 6,
-                  material: Color.BLACK.withAlpha(0.55),
-                  clampToGround: true,
-                },
-              });
-              viewer.entities.add({
-                polyline: { positions, width: 2.5, material: stateBorder, clampToGround: true },
-              });
+          // Keep the state outline legible without masking the imagery beneath it.
+          for (const feature of indiaData.features) {
+            for (const ring of polygonRings(feature)) {
+              viewer.entities.add({polyline: {
+                positions: Cartesian3.fromDegreesArray(ring),
+                width: 1,
+                material: Color.WHITE.withAlpha(0.4),
+                clampToGround: true,
+              }});
             }
           }
 
@@ -560,8 +494,7 @@ export function RegionGlobe3D({ entityType, name, iso3, neighbors, riversUrl }: 
         }
       }
 
-      // District labels (states only) — clickable text at each district centroid.
-      districtLabelsRef.current = [];
+      // Clickable district names share visibility with their boundaries.
       if (isState) {
         const seen = new Set<string>();
         for (const f of features) {
@@ -570,6 +503,7 @@ export function RegionGlobe3D({ entityType, name, iso3, neighbors, riversUrl }: 
           seen.add(dn);
           const [lng, lat] = featureCenter(f);
           const e = viewer.entities.add({
+            show: showDistricts,
             position: Cartesian3.fromDegrees(lng, lat),
             properties: { district: dn },
             label: {
@@ -586,106 +520,16 @@ export function RegionGlobe3D({ entityType, name, iso3, neighbors, riversUrl }: 
               disableDepthTestDistance: Number.POSITIVE_INFINITY,
             },
           });
-          districtLabelsRef.current.push(e);
+          districtOverlayRef.current.push(e);
         }
       }
 
-      // ── Rivers: static highlighted lines on the map (no animation), clickable ──
-      riverEntitiesRef.current = [];
-      riverInfoRef.current = {};
-      if (riversUrl) {
-        try {
-          const rivers: GeoJson = await fetch(riversUrl).then((r) => r.json());
-          if (!cancelled && viewer && !viewer.isDestroyed()) {
-            for (const f of rivers.features) {
-              const p = f.properties as Record<string, unknown>;
-              const coords = (f.geometry as { coordinates: number[][] }).coordinates;
-              const flat = coords.flat();
-              const color = Color.fromCssColorString((p.color as string) ?? "#38bdf8");
-              const slug = (p.slug as string) ?? slugify(p.name as string);
-              riverInfoRef.current[`river-${slug}`] = {
-                name: p.name as string,
-                slug,
-                summary: (p.summary as string) ?? "",
-                origin: (p.origin as string) ?? "",
-                mouth: (p.mouth as string) ?? "",
-                lengthKm: Number(p.length_km ?? 0),
-                flow: Array.isArray(p.flow) ? (p.flow as string[]) : [],
-              };
-
-              const positions = Cartesian3.fromDegreesArray(flat);
-              // White casing for contrast, then the bright coloured river on top.
-              const casing = viewer.entities.add({
-                id: `rivercase-${slug}`,
-                polyline: {
-                  positions,
-                  width: 8,
-                  material: Color.WHITE.withAlpha(0.55),
-                  clampToGround: true,
-                },
-              });
-              riverEntitiesRef.current.push(casing);
-              const line = viewer.entities.add({
-                id: `river-${slug}`,
-                polyline: { positions, width: 4, material: color, clampToGround: true },
-              });
-              riverEntitiesRef.current.push(line);
-
-              // River name at the source, fading with zoom like other labels.
-              const nameLabel = viewer.entities.add({
-                id: `riverlabel-${slug}`,
-                position: Cartesian3.fromDegrees(coords[0][0], coords[0][1]),
-                label: {
-                  text: p.name as string,
-                  font: "italic 600 13px Inter, sans-serif",
-                  fillColor: color,
-                  style: LabelStyle.FILL_AND_OUTLINE,
-                  outlineColor: Color.BLACK.withAlpha(0.85),
-                  outlineWidth: 3,
-                  pixelOffset: new Cartesian2(0, -10),
-                  translucencyByDistance: labelFade,
-                  disableDepthTestDistance: Number.POSITIVE_INFINITY,
-                },
-              });
-              riverEntitiesRef.current.push(nameLabel);
-            }
-            // Apply current toggle (rivers default OFF).
-            for (const e of riverEntitiesRef.current) e.show = showRivers;
-          }
-        } catch {
-          /* rivers file missing — skip */
-        }
-      }
-
-      // ── Click to inspect districts + rivers ─────────────────────────────
       handler = new ScreenSpaceEventHandler(scene.canvas);
       handler.setInputAction((movement: { position: Cartesian2 }) => {
         const picked = scene.pick(movement.position);
         const id = picked?.id as Entity | undefined;
         if (!id) {
           setSelected(null);
-          return;
-        }
-        // River? (line, casing or label all map back to the river key)
-        const eid = typeof id.id === "string" ? id.id : "";
-        let riverKey = "";
-        if (eid.startsWith("river-")) riverKey = eid;
-        else if (eid.startsWith("rivercase-"))
-          riverKey = `river-${eid.slice("rivercase-".length)}`;
-        else if (eid.startsWith("riverlabel-"))
-          riverKey = `river-${eid.slice("riverlabel-".length)}`;
-        const river = riverKey ? riverInfoRef.current[riverKey] : undefined;
-        if (river) {
-          setSelected({
-            kind: "river",
-            name: river.name,
-            slug: river.slug,
-            summary: river.summary,
-            origin: river.origin,
-            mouth: river.mouth,
-            lengthKm: river.lengthKm,
-            flow: river.flow,
-          });
           return;
         }
         // District? (from label entity or polygon feature properties)
@@ -759,11 +603,10 @@ export function RegionGlobe3D({ entityType, name, iso3, neighbors, riversUrl }: 
       if (viewer && !viewer.isDestroyed()) viewer.destroy();
       viewerRef.current = null;
       layersRef.current = {};
-      districtLabelsRef.current = [];
-      riverEntitiesRef.current = [];
+      districtOverlayRef.current = [];
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [usingFallback, entityType, name, iso3, (neighbors ?? []).join("|"), riversUrl]);
+  }, [usingFallback, entityType, name, iso3, (neighbors ?? []).join("|")]);
 
   if (status === "empty" || status === "unsupported")
     return <BoundaryMap entityType={entityType} name={name} iso3={iso3} />;
@@ -811,11 +654,7 @@ export function RegionGlobe3D({ entityType, name, iso3, neighbors, riversUrl }: 
             Districts
           </Toggle>
         )}
-        {riversUrl && (
-          <Toggle on={showRivers} onClick={() => setShowRivers((v) => !v)}>
-            Rivers
-          </Toggle>
-        )}
+        {name.toLowerCase() === "karnataka" && <Link href="/karnataka/rivers" className="px-2 py-1 text-xs text-brand-300">River atlas →</Link>}
         <button
           onClick={toggleFullscreen}
           className="rounded-lg px-2.5 py-1 text-xs font-medium text-slate-300 transition hover:bg-white/10"
@@ -831,7 +670,7 @@ export function RegionGlobe3D({ entityType, name, iso3, neighbors, riversUrl }: 
           <div className="flex items-start justify-between gap-3">
             <div>
               <div className="text-[10px] uppercase tracking-wider text-slate-400">
-                {selected.kind === "river" ? "River" : "District"}
+                District
               </div>
               <h3 className="text-base font-semibold text-white">{selected.name}</h3>
             </div>
@@ -843,40 +682,6 @@ export function RegionGlobe3D({ entityType, name, iso3, neighbors, riversUrl }: 
               ✕
             </button>
           </div>
-
-          {selected.kind === "river" && (
-            <div className="mt-2 space-y-2 text-slate-300">
-              {selected.summary && <p className="leading-relaxed">{selected.summary}</p>}
-              {selected.flow && selected.flow.length > 0 && (
-                <div>
-                  <div className="text-[10px] uppercase tracking-wider text-slate-500">
-                    Its journey
-                  </div>
-                  <div className="mt-1 flex flex-wrap items-center gap-x-1 gap-y-1 text-xs">
-                    {selected.flow.map((step, i) => (
-                      <span key={i} className="flex items-center gap-1">
-                        <span
-                          className={
-                            i === 0
-                              ? "font-semibold text-emerald-300"
-                              : i === selected.flow!.length - 1
-                                ? "font-semibold text-sky-300"
-                                : "text-slate-300"
-                          }
-                        >
-                          {step}
-                        </span>
-                        {i < selected.flow!.length - 1 && <span className="text-slate-600">→</span>}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-              <p className="text-xs text-slate-400">
-                {selected.lengthKm ? `Length: ${selected.lengthKm} km` : ""}
-              </p>
-            </div>
-          )}
 
           {selected.kind === "district" && (
             <div className="mt-2 space-y-2 text-slate-300">
@@ -904,7 +709,7 @@ export function RegionGlobe3D({ entityType, name, iso3, neighbors, riversUrl }: 
       )}
 
       <div className="pointer-events-none absolute bottom-2 right-3 text-[11px] uppercase tracking-wider text-slate-400">
-        {name} · click a {riversUrl ? "river / " : ""}district · right-drag to tilt
+        {name} · click a district · right-drag to tilt
       </div>
     </div>
   );
