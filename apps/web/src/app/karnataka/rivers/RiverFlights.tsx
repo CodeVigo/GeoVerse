@@ -160,7 +160,7 @@ export default function RiverFlights(){
       <button className={chip} onClick={()=>setExpanded(!expanded)}>{expanded?"Exit full screen":"Full screen"}</button>
     </div>
     {query && <div className="my-2 flex flex-wrap gap-2">{results.length?results.map(r=><button disabled={!ready} className={chip} key={r.name} onClick={()=>overview(r.name)}>{r.name}</button>):"No matching river in the study atlas."}</div>}
-    <div ref={host} aria-label="Interactive satellite river map" className={"mt-3 min-h-[250px] w-full rounded-xl "+(expanded?"flex-1":"h-[54dvh]")}/>
+    <div ref={host} aria-label="Interactive satellite river map" className={"maplibregl-map relative overflow-hidden mt-3 min-h-[250px] w-full rounded-xl "+(expanded?"flex-1":"h-[54dvh]")}/>
     <div className="mt-3 flex flex-wrap items-center gap-2">
       <strong>{active}</strong>
       <button className={chip} disabled={!ready} onClick={()=>{cancelRequest();if(playing){pause();return;}const next=flight.current??{name:system,route:byName(system).route,progress:0,live:false};if(next.progress>=1)next.progress=0;play(next);}}>{playing?"Pause":"Play flight"}</button>
