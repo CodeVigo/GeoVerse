@@ -1,4 +1,4 @@
-import water from "./waterways.json";
+import { water } from "./atlasData";
 
 export type Point = [number, number];
 export const distance = (a: Point, b: Point) => Math.hypot((a[0]-b[0])*0.96, a[1]-b[1]);

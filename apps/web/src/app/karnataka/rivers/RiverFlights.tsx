@@ -8,7 +8,7 @@ import {byName, dams, distance, family, rivers, track, type Point} from "./netwo
 type Course=ReturnType<typeof track>;
 type Flight={name:string; route:Course; progress:number; live:boolean};
 type RunFeature={properties:{nameid?:string;hydroseq:number};geometry:{type:string;coordinates:Point[]}};
-const aliases:Record<string,string[]>={Kaveri:["Cauvery","Kaveri","ಕಾವೇರಿ"],Kabini:["Kapila","ಕಬಿನಿ"],Hemavathi:["Hemavati"],Netravati:["Nethravathi"],Sharavathi:["Sharavati"],Tungabhadra:["Tungabhadra","ತುಂಗಭದ್ರಾ"],Krishna:["ಕೃಷ್ಣ"]};
+const aliases:Record<string,string[]>={Vedavathi:["Hagari","Vedavati"],Kagina:["Kagna","Kagni"],Doni:["Don","Doni"],Varada:["Vardha"],Arkavathi:["Arkavati"],"Lakshmana Tirtha":["Lakshmanathirtha","Lakshmantirtha"],Manjira:["Manjra","Manjeera"],Gangavalli:["Bedti","Bedthi"],Mahadayi:["Mhadei","Mandovi"],Kaveri:["Cauvery","Kaveri","ಕಾವೇರಿ"],Kabini:["Kapila","ಕಬಿನಿ"],Hemavathi:["Hemavati"],Netravati:["Nethravathi"],Sharavathi:["Sharavati"],Tungabhadra:["Tungabhadra","ತುಂಗಭದ್ರಾ"],Krishna:["ಕೃಷ್ಣ"]};
 const chip="chip py-2";
 const fc=(features:GeoJSON.Feature[]):GeoJSON.FeatureCollection=>({type:"FeatureCollection",features});
 const pointFeature=(coordinates:Point,name:string):GeoJSON.Feature=>({type:"Feature",properties:{name},geometry:{type:"Point",coordinates}});
@@ -28,7 +28,7 @@ export default function RiverFlights(){
   const [playing,setPlaying]=useState(false),[drop,setDrop]=useState(false),[expanded,setExpanded]=useState(false);
   const [notice,setNotice]=useState(""),[mapError,setMapError]=useState("");
   const [canReturn,setCanReturn]=useState(false);
-  const group=family(system);
+  const branches=rivers.filter(r=>r.parent===system);
   function pause(){cancelAnimationFrame(frame.current);setPlaying(false);}
   function cancelRequest(){request.current?.abort();request.current=null;}
   function overview(name:string){
@@ -168,6 +168,7 @@ export default function RiverFlights(){
       <button disabled={!ready} className={chip} onClick={()=>overview(system)}>System overview</button>
     </div>
     <p className="my-2 text-sm" role="status">{mapError||notice||(ready?"Tap a river to fly its course, or tap land to trace drainage.":"Loading terrain…")}</p>
-    <div className="flex flex-wrap items-center gap-2 text-sm"><span>Mapped branches</span>{group.slice(1).map(r=><button key={r.name} disabled={!ready} className={chip} onClick={()=>chooseBranch(r.name)}>{r.name} → {r.parent}</button>)}{group.length===1&&<span>No tributaries indexed for this river.</span>}</div>
+    {active!==system && byName(active) && <button className={chip} onClick={()=>overview(active)}>Explore tributaries of {active}</button>}
+    <div className="flex flex-wrap items-center gap-2 text-sm"><span>Direct tributaries of {system}</span>{branches.map(r=><button key={r.name} disabled={!ready} className={chip} onClick={()=>chooseBranch(r.name)}>{r.name} → {r.parent}</button>)}{branches.length===0&&<span>No tributaries indexed for this river.</span>}</div>
   </section>;
 }
