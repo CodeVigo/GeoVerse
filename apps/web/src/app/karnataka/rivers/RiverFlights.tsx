@@ -59,7 +59,7 @@ export default function RiverFlights(){
     map.on("error",event=>{
       if(event.error?.message?.includes("WebGL"))setMapError("3D rendering is unavailable. Open the study atlas below.");
     });
-    map.on("load",()=>{
+    map.once("style.load",()=>{
       for(const id of ["channels","landmarks","names","live","drops"])map.addSource(id,{type:"geojson",data:fc([])});
       map.addLayer({id:"channels",type:"line",source:"channels",paint:{"line-color":["case",["get","main"],"#61eaff","#9dbfff"],"line-width":["case",["get","main"],4,3]}});
       map.addLayer({id:"hit",type:"line",source:"channels",paint:{"line-width":18,"line-opacity":0}});
