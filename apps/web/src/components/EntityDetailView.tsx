@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { useMode } from "./ModeProvider";
+import { BhadraLocation } from "./BhadraLocation";
 import { GiTags } from "./GiTags";
 import { IndiaGiList } from "./IndiaGiList";
 import { getStateInfo } from "@/lib/stateInfo";
@@ -614,6 +615,7 @@ export function EntityDetailView({ entity }: { entity: EntityDetail }) {
   return (
     <div className="mx-auto max-w-5xl px-4 py-7 md:px-6">
       {hero}
+      {entity.slug === "bhadra-tiger-reserve" && <BhadraLocation />}
       {mapBlock}
       {giBlock}
       {riversBlock}
