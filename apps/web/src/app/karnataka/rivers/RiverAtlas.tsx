@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import water from "./waterways.json";
+import { water, systems } from "./atlasData";
 import districtMap from "../ports/geography.json";
 
-const systems = ["Kaveri","Krishna","Sharavathi","Kali","Netravati"];
+
 const notes: Record<string,string> = {
   Kaveri:"The Kaveri rises at Talakaveri in Kodagu. Harangi, Hemavathi and Kabini all feed it. Follow its course east towards Tamil Nadu.",
   Kabini:"Also called Kapila. The Nugu joins it upstream of the Kabini–Kaveri confluence at Tirumakudalu Narasipura. Look around the Kabini backwaters for Nagarahole and Bandipur.",
@@ -127,7 +127,7 @@ export default function RiverAtlas() {
           <p>{park?parkNotes[park.name]:dam?dam.name+" is on the "+dam.river+". "+(dam.water?"The blue area shows the mapped reservoir.":"The gold marker locates the dam."):(notes[river.name]??river.name+" flows into the "+river.parent+". Follow the arrow to its junction.")}</p>
           {!park && <><p className="mt-4 text-sm text-slate-400">Downstream sequence</p><div className="my-2 flex flex-wrap items-center gap-1">{chain(river.name).map((n,i)=><span key={n}>{i>0&&" → "}{riverByName.has(n)?<button className="text-brand-400 underline" onClick={()=>choose(n)}>{n}</button>:n}</span>)}</div>
           <button className={button} onClick={()=>{setWhole(false);setFocus(!focus);}}>{focus?"Fit system":"Zoom to "+river.name}</button></>}
-          {families.length>0&&!park && <p className="mt-2 text-sm">Mapped tributaries of {river.name}: {families.map(r=>r.name).join(", ")}.</p>}
+          {families.length>0&&!park && <p className="mt-2 text-sm">Tributaries joining {river.name} directly: {families.map(r=><button key={r.name} className="mr-2 text-brand-400 underline" onClick={()=>choose(r.name)}>{r.name}</button>)}</p>}
           <label className="my-3 block">Explore <select className="block w-full rounded bg-ink-800 p-2" value={selected} onChange={e=>choose(e.target.value)}>
             <optgroup label="Rivers">{rivers.map(r=><option key={r.name}>{r.name}</option>)}</optgroup><optgroup label="Dams">{dams.map(d=><option key={d.name}>{d.name}</option>)}</optgroup>
             {parks&&<optgroup label="National parks">{water.parks.map(p=><option key={p.name}>{p.name}</option>)}</optgroup>}
