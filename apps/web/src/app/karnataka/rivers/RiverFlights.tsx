@@ -3,6 +3,7 @@
 import {useEffect, useRef, useState} from "react";
 import maplibregl, {type GeoJSONSource, type Map as TerrainMap} from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
+import sanctuaries from "./sanctuaries.json";
 import {byName, dams, distance, family, rivers, track, type Point} from "./network";
 
 type Course=ReturnType<typeof track>;
@@ -28,16 +29,31 @@ export default function RiverFlights(){
   const [playing,setPlaying]=useState(false),[drop,setDrop]=useState(false),[expanded,setExpanded]=useState(false);
   const [notice,setNotice]=useState(""),[mapError,setMapError]=useState("");
   const [canReturn,setCanReturn]=useState(false);
+  const [showDams,setShowDams]=useState(true),[showWls,setShowWls]=useState(true);
+  const [pending,setPending]=useState(false);
+  const popup=useRef<maplibregl.Popup|null>(null);
+  function locate(name:string, point:Point, focus:boolean){
+    const map=mapRef.current;
+    if(!map)return;
+    pause();cancelRequest();setDrop(false);popup.current?.remove();
+    if(focus)map.jumpTo({center:point,zoom:10});
+    popup.current=new maplibregl.Popup({offset:9}).setLngLat(point).setText(name).addTo(map);
+  }
+  useEffect(()=>{
+    const map=mapRef.current;if(!ready||!map)return;
+    for(const [id,visible] of [["landmarks",showDams],["landmarks-labels",showDams],["wls-area",showWls],["wls",showWls],["wls-labels",showWls]] as const)
+      map.setLayoutProperty(id,"visibility",visible?"visible":"none");
+  },[ready,showDams,showWls]);
   const branches=rivers.filter(r=>r.parent===system);
   function pause(){cancelAnimationFrame(frame.current);setPlaying(false);}
-  function cancelRequest(){request.current?.abort();request.current=null;}
+  function cancelRequest(){request.current?.abort();request.current=null;setPending(false);}
   function overview(name:string){
     cancelRequest();pause();resume.current=null;setCanReturn(false);setDrop(false);setQuery("");
     setSystem(name);setActive(name);setNotice("");flight.current=null;
     const map=mapRef.current;if(!map?.getSource("channels"))return;
     const members=family(name);
     source(map,"channels").setData(fc(members.map(r=>({type:"Feature",properties:{name:r.name,main:r.name===name},geometry:{type:"MultiLineString",coordinates:r.lines}}))));
-    source(map,"landmarks").setData(fc(dams.filter(d=>members.some(r=>r.name===d.river)).map(d=>pointFeature(d.point,d.name))));
+    popup.current?.remove();
     source(map,"names").setData(fc(members.map(r=>pointFeature(r.route.position(0.48),r.name))));
     source(map,"drops").setData(fc([]));source(map,"live").setData(fc([]));
     fit(map,members.flatMap(r=>r.lines.flat()));
@@ -46,7 +62,7 @@ export default function RiverFlights(){
     if(!host.current)return;
     let map:TerrainMap;
     try{
-      map=new maplibregl.Map({container:host.current,center:[75.6,14.2],zoom:7,style:{
+      map=new maplibregl.Map({container:host.current,center:[75.6,14.2],zoom:7,dragRotate:false,pitchWithRotate:false,touchPitch:false,maxPitch:0,style:{
         version:8,glyphs:"https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
         sources:{
           imagery:{type:"raster",tiles:["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],tileSize:256,attribution:"Imagery © Esri and contributors"},
@@ -55,22 +71,33 @@ export default function RiverFlights(){
       }});
     }catch{setMapError("3D rendering is unavailable on this device. Open the study atlas below.");return;}
     mapRef.current=map;
-    map.addControl(new maplibregl.NavigationControl(),"top-right");
+    map.touchZoomRotate.disableRotation();
+    map.keyboard.disableRotation();
+    map.addControl(new maplibregl.NavigationControl({showCompass:false}),"top-right");
     map.on("error",event=>{
       if(event.error?.message?.includes("WebGL"))setMapError("3D rendering is unavailable. Open the study atlas below.");
     });
-    map.on("load",()=>{
-      for(const id of ["channels","landmarks","names","live","drops"])map.addSource(id,{type:"geojson",data:fc([])});
+    map.once("style.load",()=>{
+      for(const id of ["channels","landmarks","names","live","drops","wls","wls-area"])map.addSource(id,{type:"geojson",data:fc([])});
+      source(map,"landmarks").setData(fc(dams.map(d=>pointFeature(d.point,d.name))));
+      source(map,"wls").setData(fc(sanctuaries.map(s=>pointFeature(s.point as Point,s.name))));
+      source(map,"wls-area").setData(fc(sanctuaries.map(s=>({type:"Feature",properties:{name:s.name},geometry:s.geometry as GeoJSON.Geometry}))));
+      map.addLayer({id:"wls-area",source:"wls-area",type:"fill",paint:{"fill-color":"#50dc88","fill-opacity":0.32,"fill-outline-color":"#acffc6"}});
       map.addLayer({id:"channels",type:"line",source:"channels",paint:{"line-color":["case",["get","main"],"#61eaff","#9dbfff"],"line-width":["case",["get","main"],4,3]}});
       map.addLayer({id:"hit",type:"line",source:"channels",paint:{"line-width":18,"line-opacity":0}});
       map.addLayer({id:"live",type:"line",source:"live",paint:{"line-color":"#57f0f2","line-width":4}});
-      map.addLayer({id:"landmarks",type:"circle",source:"landmarks",paint:{"circle-color":"#ffcb66","circle-radius":5,"circle-stroke-color":"#47361e","circle-stroke-width":1}});
-      for(const id of ["names","landmarks"])map.addLayer({id:id+"-labels",type:"symbol",source:id,layout:{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"text-size":13,"text-offset":[0,1.1]},paint:{"text-color":"#fff","text-halo-color":"#162939","text-halo-width":2}});
+      map.addLayer({id:"landmarks",type:"circle",source:"landmarks",paint:{"circle-color":"#ffcb66","circle-radius":8,"circle-stroke-color":"#362203","circle-stroke-width":2}});
+      map.addLayer({id:"wls",type:"circle",source:"wls",paint:{"circle-color":"#40ce74","circle-radius":7,"circle-stroke-color":"#effff4","circle-stroke-width":2}});
+      for(const id of ["names","wls","landmarks"])map.addLayer({id:id+"-labels",type:"symbol",source:id,layout:{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"text-size":13,"text-offset":[0,1.1]},paint:{"text-color":"#fff","text-halo-color":"#162939","text-halo-width":2}});
       map.addLayer({id:"drops",type:"circle",source:"drops",paint:{"circle-radius":7,"circle-color":"#fff","circle-stroke-color":"#008dad","circle-stroke-width":3}});
       setReady(true);overview("Tungabhadra");
     });
     map.on("click",e=>{
       if(!map.getLayer("hit"))return;
+      const land=map.queryRenderedFeatures(e.point,{layers:["landmarks","wls","landmarks-labels","wls-labels"]})[0];
+      if(!dropMode.current && land?.geometry.type==="Point"){
+        locate(String(land.properties?.name),land.geometry.coordinates as Point,false);return;
+      }
       const name=map.queryRenderedFeatures(e.point,{layers:["hit"]})[0]?.properties?.name;
       handleTap.current([e.lngLat.lng,e.lngLat.lat],name);
     });
@@ -95,18 +122,16 @@ export default function RiverFlights(){
     function tick(now:number){
       next.progress=Math.min(1,next.progress+Math.min(now-previous,100)/duration);previous=now;
       const t=Math.max(0,(next.progress-intro)/(1-intro));
-      let camera=next.route.position(t),dots=[camera],pitch=54,zoom=10.4,message=next.name;
+      let dots=[next.route.position(t)],message=next.name;
       if(dual&&next.progress<intro){
         dots=["Tunga","Bhadra"].map(n=>byName(n).route.position(next.progress/intro));
-        camera=[(dots[0][0]+dots[1][0])/2,(dots[0][1]+dots[1][1])/2];
-        zoom=Math.min(10,Math.log2(150/Math.max(0.04,distance(dots[0],dots[1]))));pitch=12;message="Tunga and Bhadra converge at Koodli";
+        message="Tunga and Bhadra converge at Koodli";
       }else{
-        const j=junctions.find(j=>Math.abs(j.progress-t)<0.045);
-        if(j){const blend=1-Math.abs(j.progress-t)/0.045;pitch-=48*blend;zoom-=1.25*blend;message=j.name+" joins "+next.name;}
+        const junction=junctions.find(j=>Math.abs(j.progress-t)<0.025);
+        if(junction)message=junction.name+" joins "+next.name;
       }
       if(message!==lastNotice){setNotice(message);lastNotice=message;}
       source(map!,"drops").setData(fc(dots.map(p=>pointFeature(p,"Water"))));
-      map!.jumpTo({center:camera,zoom,pitch,bearing:0});
       if(next.progress<1)frame.current=requestAnimationFrame(tick);
       else{setPlaying(false);setNotice("End of the mapped course · "+next.name);}
     }
@@ -117,10 +142,17 @@ export default function RiverFlights(){
     if(flight.current && !flight.current.live && flight.current.name!==name && !resume.current){
       resume.current={...flight.current};setCanReturn(true);
     }
-    play({name,route:byName(name).route,progress:0,live:false});
+    pause();setActive(name);setDrop(false);
+    const route=byName(name).route;
+    flight.current={name,route,progress:0,live:false};
+    const map=mapRef.current!;
+    source(map,"live").setData(fc([{type:"Feature",properties:{},geometry:{type:"LineString",coordinates:route.points}}]));
+    source(map,"drops").setData(fc([pointFeature(route.points[0],name)]));
+    setNotice(name+" selected. Press Play flow to start.");
   }
   async function trace(p:Point){
     pause();cancelRequest();
+    setPending(true);
     const controller=new AbortController();request.current=controller;
     const timeout=setTimeout(()=>controller.abort(),20000);
     setNotice("Finding the downstream route…");
@@ -144,11 +176,12 @@ export default function RiverFlights(){
       source(map,"drops").setData(fc([pointFeature(points[0],"Drop")]));
       const name=segments[0].properties.nameid||"Unnamed stream";
       const next={name,route:track(points),progress:0,live:true};
-      flight.current=next;resume.current=null;setCanReturn(false);play(next);
+      flight.current=next;resume.current=null;setCanReturn(false);setActive(name);setDrop(false);setNotice("Route ready. Press Play flow to start.");
     }catch{if(request.current===controller)setNotice("No route returned for this tap. Try a nearby stream or search a mapped river.");}
-    finally{clearTimeout(timeout);if(request.current===controller)request.current=null;}
+    finally{clearTimeout(timeout);if(request.current===controller){request.current=null;setPending(false);}}
   }
-  handleTap.current=(p,name)=>{if(drop||!name)void trace(p);else chooseBranch(name);};
+  handleTap.current=(p,name)=>{if(drop)void trace(p);else if(name)chooseBranch(name);};
+  const dropMode=useRef(false);dropMode.current=drop;
   const results=rivers.filter(r=>[r.name,...(aliases[r.name]??[])].some(s=>s.toLowerCase().includes(query.trim().toLowerCase())));
   return <section aria-label="Karnataka river flights" className={expanded?"fixed inset-0 z-[9999] flex h-[100dvh] flex-col overflow-auto bg-ink-950 p-3":"card"}>
     <div className="flex flex-wrap items-center gap-2">
@@ -156,18 +189,33 @@ export default function RiverFlights(){
         <input aria-label="Search rivers" placeholder="Search a river or alias" className="w-48 rounded bg-ink-800 p-2" value={query} onChange={e=>setQuery(e.target.value)}/>
         <button disabled={!results.length||!ready} className={chip}>Find</button>
       </form>
-      <button className={chip} disabled={!ready} aria-pressed={drop} onClick={()=>{pause();cancelRequest();setDrop(!drop);setNotice(drop?"":"Tap the map to follow water downstream.");}}>Drop a raindrop</button>
+      <button className={chip} disabled={!ready} aria-pressed={drop} onClick={()=>{pause();cancelRequest();setDrop(!drop);setNotice(drop?"":"Tap the map to preview a downstream route.");}}>Drop a raindrop</button>
       <button className={chip} onClick={()=>setExpanded(!expanded)}>{expanded?"Exit full screen":"Full screen"}</button>
     </div>
     {query && <div className="my-2 flex flex-wrap gap-2">{results.length?results.map(r=><button disabled={!ready} className={chip} key={r.name} onClick={()=>overview(r.name)}>{r.name}</button>):"No matching river in the study atlas."}</div>}
+    <div className="mt-2 flex flex-wrap items-center gap-3 text-sm">
+      <label><input type="checkbox" checked={showDams} onChange={e=>setShowDams(e.target.checked)}/> 🟡 Dams ({dams.length})</label>
+      <label><input type="checkbox" checked={showWls} onChange={e=>setShowWls(e.target.checked)}/> 🟢 Wildlife sanctuaries ({sanctuaries.length})</label>
+      <select aria-label="Locate a dam or sanctuary" className="max-w-full rounded bg-ink-800 p-2" value="" disabled={!ready} onChange={e=>{
+        const dam=dams.find(d=>d.name===e.target.value);
+        if(dam){setShowDams(true);locate(dam.name,dam.point,true);return;}
+        const wls=sanctuaries.find(s=>s.name===e.target.value);
+        if(wls){setShowWls(true);locate(wls.name,wls.point as Point,true);}
+      }}>
+        <option value="">Locate a dam or sanctuary…</option>
+        <optgroup label="Dams">{dams.map(d=><option key={d.name} value={d.name}>{d.name} · {d.river}</option>)}</optgroup>
+        <optgroup label="Wildlife sanctuaries">{sanctuaries.map(s=><option key={s.name}>{s.name}</option>)}</optgroup>
+      </select>
+    </div>
     <div ref={host} aria-label="Interactive satellite river map" className={"maplibregl-map relative overflow-hidden mt-3 min-h-[250px] w-full rounded-xl "+(expanded?"flex-1":"h-[54dvh]")}/>
     <div className="mt-3 flex flex-wrap items-center gap-2">
       <strong>{active}</strong>
-      <button className={chip} disabled={!ready} onClick={()=>{cancelRequest();if(playing){pause();return;}const next=flight.current??{name:system,route:byName(system).route,progress:0,live:false};if(next.progress>=1)next.progress=0;play(next);}}>{playing?"Pause":"Play flight"}</button>
+      <button className={chip} disabled={!ready||pending||drop} onClick={()=>{cancelRequest();if(playing){pause();return;}const next=flight.current??{name:system,route:byName(system).route,progress:0,live:false};if(next.progress>=1)next.progress=0;play(next);}}>{playing?"Pause":"Play flow"}</button>
       {canReturn&&<button className={chip} onClick={()=>{const saved=resume.current;resume.current=null;setCanReturn(false);if(saved)play(saved);}}>Resume {resume.current?.name}</button>}
+      {flight.current && <button className={chip} onClick={()=>{pause();if(mapRef.current && flight.current)fit(mapRef.current,flight.current.route.points);}}>Fit route</button>}
       <button disabled={!ready} className={chip} onClick={()=>overview(system)}>System overview</button>
     </div>
-    <p className="my-2 text-sm" role="status">{mapError||notice||(ready?"Tap a river to fly its course, or tap land to trace drainage.":"Loading terrain…")}</p>
+    <p className="my-2 text-sm" role="status">{mapError||notice||(ready?"Select a river or choose Drop a raindrop to preview a route. Press Play flow when ready.":"Loading terrain…")}</p>
     {active!==system && byName(active) && <button className={chip} onClick={()=>overview(active)}>Explore tributaries of {active}</button>}
     <div className="flex flex-wrap items-center gap-2 text-sm"><span>Direct tributaries of {system}</span>{branches.map(r=><button key={r.name} disabled={!ready} className={chip} onClick={()=>chooseBranch(r.name)}>{r.name} → {r.parent}</button>)}{branches.length===0&&<span>No tributaries indexed for this river.</span>}</div>
   </section>;
