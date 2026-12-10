@@ -20,7 +20,7 @@ export default function RiversPage() {
         ["CWC reservoir outlines","https://nwdp.nwic.gov.in/dataset/reservoir"],
         ["CWC dam locations","https://nwdp.nwic.gov.in/dataset/dam"],
         ["National Register of Specified Dams","https://dharma.cwc.gov.in/dharma/public/uploads/front_upload_file/174860534186541140.pdf"],
-        ["National park boundaries (2022 layer)","https://livingatlas.esri.in/server1/rest/services/Wildlife/IN_WildlifeProtectedAreas_2022/MapServer/0"],
+        ["Protected area boundaries and sanctuary locations (2022 layer)","https://livingatlas.esri.in/server1/rest/services/Wildlife/IN_WildlifeProtectedAreas_2022/MapServer/0"],
         ["Mysuru district • Kabini and Kaveri","https://mysore.nic.in/en/tourist-place/kabini-or-kapila-river/"]
       ].map(([label,url])=><a key={url} href={url}>{label}</a>)}</div>
     </details>
