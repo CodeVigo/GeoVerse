@@ -10,6 +10,13 @@ const districts = [
   {name:"Dakshina Kannada",color:"#b9a0ff",reach:"North of the Mulki area, past Mangaluru, to the Kerala boundary near Talapady.",land:"The southern end of Karnataka’s Karavali contains the Mangaluru estuary and the sandy Bengre spit.",rivers:"The Netravati and Gurupura meet the sea near Old Mangalore.",exam:"Old Mangalore is the non-major port. New Mangalore at Panambur is a separate major port."}
 ];
 
+const landmarks = [
+  {name:"Ankola",lat:14.66,lng:74.30,district:0,cargo:false,kind:"Historical port town",fact:"The Imperial Gazetteer listed Ankola among North Kanara’s important ports. In the modern register, Belekeri and Keni are the ports to learn for Ankola taluk.",source:"https://drpathan.com/wp-content/uploads/2025/03/imperialgazettee07hunt_bw.pdf#page=377"},
+  {name:"Gokarna",lat:14.55,lng:74.32,district:0,cargo:false,kind:"Coastal pilgrimage town",fact:"Locate Gokarna north of the Aghanashini estuary. Tadadi is the registered port at the estuary.",source:"https://wgbis.ces.iisc.ac.in/biodiversity/sahyadri_enews/newsletter/Issue88/article.html"},
+  {name:"Mirjan",lat:14.49,lng:74.42,district:0,cargo:false,kind:"Estuarine fort",fact:"Mirjan Fort stands on the bank of the Aghanashini estuary, inland from the open coast. Trace the estuary towards Tadadi.",source:"https://wgbis.ces.iisc.ac.in/biodiversity/sahyadri_enews/newsletter/Issue88/article.html"},
+  {name:"Kumta",lat:14.43,lng:74.42,district:0,cargo:false,kind:"Historic cotton port",fact:"The North Kanara census handbook records cotton from the Dharwar and Bijapur hinterland being exported through Kumta. On a modern map, associate Kumta taluk with Tadadi at the Aghanashini mouth.",source:"https://censusindia.gov.in/nada/index.php/catalog/29568/download/32749/42421_1961_NOR.pdf#page=86"}
+];
+
 export default function KarnatakaPorts() {
   const frame = useRef<HTMLDivElement>(null);
   const detail = useRef<HTMLElement>(null);
@@ -19,7 +26,10 @@ export default function KarnatakaPorts() {
   const [district,setDistrict] = useState(0);
   const [selected,setSelected] = useState<string | null>(null);
   const region = districts[district];
-  const port = ports.find(p=>p.name===selected);
+  const [historic,setHistoric] = useState(false);
+  const points = historic ? landmarks : ports;
+  const place = landmarks.find(p=>p.name===selected);
+  const port = points.find(p=>p.name===selected);
   const localPorts = ports.filter(p=>p.district===district);
   function reveal() {
     if (!full && window.matchMedia("(max-width: 767px)").matches)
@@ -29,7 +39,7 @@ export default function KarnatakaPorts() {
     setDistrict(i); setSelected(null); setOverview(false); reveal();
   }
   function pickPort(name:string) {
-    const p=ports.find(item=>item.name===name);
+    const p=points.find(item=>item.name===name);
     if (p) {setDistrict(p.district); setSelected(name); setOverview(false); reveal();}
   }
   useEffect(()=>{
@@ -55,7 +65,8 @@ export default function KarnatakaPorts() {
     <div className="mb-2 flex flex-wrap items-center gap-2">
       <button className="chip py-2" onClick={()=>setOverview(!overview)}>{overview?"Zoom to coast":"Whole Karnataka"}</button>
       <button ref={fullButton} className="chip py-2" aria-pressed={full} onClick={toggleFull}>{full?"Exit full screen":"Full screen"}</button>
-      <label className="ml-auto text-sm">Port <select className="max-w-[10rem] rounded-lg bg-ink-800 p-2" value={selected??""} onChange={e=>pickPort(e.target.value)}><option value="">Choose a port</option>{ports.map(p=><option key={p.name}>{p.name}</option>)}</select></label>
+      <button className="chip py-2" aria-pressed={historic} onClick={()=>{setHistoric(!historic);setSelected(historic?null:"Kumta");setDistrict(0);setOverview(false);}}>{historic?"Show registered ports":"Historic ports & coastal towns"}</button>
+      <label className="ml-auto text-sm">{historic?"Place":"Port"} <select className="max-w-[10rem] rounded-lg bg-ink-800 p-2" value={selected??""} onChange={e=>pickPort(e.target.value)}><option value="">Choose a location</option>{points.map(p=><option key={p.name}>{p.name}</option>)}</select></label>
     </div>
     <div className={full?"grid min-h-0 flex-1 grid-rows-[minmax(0,3fr)_minmax(0,2fr)] gap-2 md:grid-cols-[3fr_2fr] md:grid-rows-1":"grid gap-3 md:grid-cols-[3fr_2fr]"}>
       <svg className={full?"h-full w-full rounded-xl bg-[#0b263a]":"h-[56dvh] min-h-[320px] max-h-[640px] w-full rounded-xl bg-[#0b263a]"} viewBox={overview?"-15 -354 525 730":"-22 -6 226 251"} aria-label="Karnataka districts, coastline and 13 non-major ports">
@@ -68,9 +79,9 @@ export default function KarnatakaPorts() {
           <path d={d} fill="none" stroke="transparent" strokeWidth="20" vectorEffect="non-scaling-stroke"/>
         </g>)}
         {overview && <text x="185" y="0" fill="white" fontSize="20">Karnataka</text>}
-        {ports.map((p,i)=>{
+        {points.map((p,i)=>{
           const x=(p.lng-73.4)*97,y=(15.05-p.lat)*100;
-          const row=12+i*17.7, color=districts[p.district].color;
+          const row=historic ? 34+i*20 : 12+i*17.7, color=districts[p.district].color;
           return <g key={p.name} className="cursor-pointer" onClick={()=>pickPort(p.name)}><title>{p.name}</title>
             {!overview && <><path d={`M46,${row} L55,${row} L${x},${y}`} fill="none" stroke={color} strokeWidth=".6" pointerEvents="none"/>
               <rect x="-19" y={row-7} width="65" height="14" rx="3" fill={selected===p.name?"#315267":"#123347"}/>
@@ -82,12 +93,12 @@ export default function KarnatakaPorts() {
       <article ref={detail} aria-live="polite" className={"card "+(full?"min-h-0 overflow-y-auto":"")}>
         <p className="mb-1 text-sm text-brand-400">Arabian Sea · Karnataka’s Karavali</p>
         <h3 className="text-xl font-bold">{port?port.name:region.name+" coast"}</h3>
-        {port ? <><p className="my-2">{region.name} district · Non-major port</p><p>{port.fact}</p>
+        {port ? <><p className="my-2">{region.name} district · {place?.kind ?? "Non-major port"}</p><p>{port.fact}</p>{place && <a className="underline text-brand-400" href={place.source}>Read the source</a>}
           {port.cargo&&<p className="mt-2">Reported cargo in FY 2024–25.</p>}
           <button className="chip my-3 py-2" onClick={()=>pickDistrict(district)}>Read about this coastline</button></> :
           <><p className="my-2"><b>Coastal reach.</b> {region.reach}</p><p>{region.land}</p><p className="my-2"><b>River connections.</b> {region.rivers}</p><p><b>Exam recall.</b> {region.exam}</p></>}
         <p className="mb-1 mt-3 font-semibold">{region.name} ports ({localPorts.length})</p>
-        <div className="flex flex-wrap gap-1">{localPorts.map(p=><button className="chip py-2" key={p.name} onClick={()=>pickPort(p.name)}>{p.name}</button>)}</div>
+        <div className="flex flex-wrap gap-1">{localPorts.map(p=><button className="chip py-2" key={p.name} onClick={()=>{setHistoric(false);setDistrict(p.district);setSelected(p.name);setOverview(false);reveal();}}>{p.name}</button>)}</div>
         <p className="mb-1 mt-4 font-semibold">Other coastal stretches</p><div className="flex flex-wrap gap-2">{districts.map((d,i)=><button className="chip py-2" aria-pressed={i===district} key={d.name} onClick={()=>pickDistrict(i)}><span style={{color:d.color}}>●</span>{d.name}</button>)}</div>
       </article>
     </div>
