@@ -3,8 +3,12 @@
 import {useEffect, useRef, useState} from "react";
 import maplibregl, {type GeoJSONSource, type Map as TerrainMap} from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
+import {AreaInfo} from "./AreaInfo";
+import nationalParks from "./nationalParks.json";
 import sanctuaries from "./sanctuaries.json";
 import {byName, dams, distance, family, rivers, track, type Point} from "./network";
+
+const areas=[...sanctuaries,...nationalParks];
 
 type Course=ReturnType<typeof track>;
 type Flight={name:string; route:Course; progress:number; live:boolean};
@@ -30,6 +34,7 @@ export default function RiverFlights(){
   const [notice,setNotice]=useState(""),[mapError,setMapError]=useState("");
   const [canReturn,setCanReturn]=useState(false);
   const [showDams,setShowDams]=useState(true),[showWls,setShowWls]=useState(true);
+  const [selectedArea,setSelectedArea]=useState("");
   const [pending,setPending]=useState(false);
   const popup=useRef<maplibregl.Popup|null>(null);
   function locate(name:string, point:Point, focus:boolean){
@@ -37,6 +42,9 @@ export default function RiverFlights(){
     if(!map)return;
     pause();cancelRequest();setDrop(false);popup.current?.remove();
     if(focus)map.jumpTo({center:point,zoom:10});
+    const area=areas.find(a=>a.name===name);
+    setSelectedArea(area?.name??"");
+    if(area)return;
     popup.current=new maplibregl.Popup({offset:9}).setLngLat(point).setText(name).addTo(map);
   }
   useEffect(()=>{
@@ -49,7 +57,7 @@ export default function RiverFlights(){
   function cancelRequest(){request.current?.abort();request.current=null;setPending(false);}
   function overview(name:string){
     cancelRequest();pause();resume.current=null;setCanReturn(false);setDrop(false);setQuery("");
-    setSystem(name);setActive(name);setNotice("");flight.current=null;
+    setSelectedArea("");setSystem(name);setActive(name);setNotice("");flight.current=null;
     const map=mapRef.current;if(!map?.getSource("channels"))return;
     const members=family(name);
     source(map,"channels").setData(fc(members.map(r=>({type:"Feature",properties:{name:r.name,main:r.name===name},geometry:{type:"MultiLineString",coordinates:r.lines}}))));
@@ -80,8 +88,8 @@ export default function RiverFlights(){
     map.once("style.load",()=>{
       for(const id of ["channels","landmarks","names","live","drops","wls","wls-area"])map.addSource(id,{type:"geojson",data:fc([])});
       source(map,"landmarks").setData(fc(dams.map(d=>pointFeature(d.point,d.name))));
-      source(map,"wls").setData(fc(sanctuaries.map(s=>pointFeature(s.point as Point,s.name))));
-      source(map,"wls-area").setData(fc(sanctuaries.map(s=>({type:"Feature",properties:{name:s.name},geometry:s.geometry as GeoJSON.Geometry}))));
+      source(map,"wls").setData(fc(areas.map(s=>pointFeature(s.point as Point,s.name))));
+      source(map,"wls-area").setData(fc(areas.map(s=>({type:"Feature",properties:{name:s.name},geometry:s.geometry as GeoJSON.Geometry}))));
       map.addLayer({id:"wls-area",source:"wls-area",type:"fill",paint:{"fill-color":"#50dc88","fill-opacity":0.32,"fill-outline-color":"#acffc6"}});
       map.addLayer({id:"channels",type:"line",source:"channels",paint:{"line-color":["case",["get","main"],"#61eaff","#9dbfff"],"line-width":["case",["get","main"],4,3]}});
       map.addLayer({id:"hit",type:"line",source:"channels",paint:{"line-width":18,"line-opacity":0}});
@@ -99,7 +107,9 @@ export default function RiverFlights(){
         locate(String(land.properties?.name),land.geometry.coordinates as Point,false);return;
       }
       const name=map.queryRenderedFeatures(e.point,{layers:["hit"]})[0]?.properties?.name;
-      handleTap.current([e.lngLat.lng,e.lngLat.lat],name);
+      const area=map.queryRenderedFeatures(e.point,{layers:["wls-area"]})[0];
+      if(!dropMode.current && !name && area){locate(String(area.properties?.name),[e.lngLat.lng,e.lngLat.lat],false);return;}
+      setSelectedArea("");handleTap.current([e.lngLat.lng,e.lngLat.lat],name);
     });
     map.on("dragstart",pause);
     const observer=new ResizeObserver(()=>map.resize());observer.observe(host.current);
@@ -195,19 +205,26 @@ export default function RiverFlights(){
     {query && <div className="my-2 flex flex-wrap gap-2">{results.length?results.map(r=><button disabled={!ready} className={chip} key={r.name} onClick={()=>overview(r.name)}>{r.name}</button>):"No matching river in the study atlas."}</div>}
     <div className="mt-2 flex flex-wrap items-center gap-3 text-sm">
       <label><input type="checkbox" checked={showDams} onChange={e=>setShowDams(e.target.checked)}/> 🟡 Dams ({dams.length})</label>
-      <label><input type="checkbox" checked={showWls} onChange={e=>setShowWls(e.target.checked)}/> 🟢 Wildlife sanctuaries ({sanctuaries.length})</label>
-      <select aria-label="Locate a dam or sanctuary" className="max-w-full rounded bg-ink-800 p-2" value="" disabled={!ready} onChange={e=>{
+      <label><input type="checkbox" checked={showWls} onChange={e=>{setShowWls(e.target.checked);if(!e.target.checked)setSelectedArea("");}}/> 🟢 Wildlife sanctuaries ({sanctuaries.length}) and national parks ({nationalParks.length})</label>
+      <select aria-label="Locate a dam, sanctuary or national park" className="max-w-full rounded bg-ink-800 p-2" value="" disabled={!ready} onChange={e=>{
         const dam=dams.find(d=>d.name===e.target.value);
         if(dam){setShowDams(true);locate(dam.name,dam.point,true);return;}
-        const wls=sanctuaries.find(s=>s.name===e.target.value);
+        const wls=areas.find(s=>s.name===e.target.value);
         if(wls){setShowWls(true);locate(wls.name,wls.point as Point,true);}
       }}>
-        <option value="">Locate a dam or sanctuary…</option>
+        <option value="">Locate a dam, sanctuary or national park…</option>
         <optgroup label="Dams">{dams.map(d=><option key={d.name} value={d.name}>{d.name} · {d.river}</option>)}</optgroup>
         <optgroup label="Wildlife sanctuaries">{sanctuaries.map(s=><option key={s.name}>{s.name}</option>)}</optgroup>
+        <optgroup label="National parks">{nationalParks.map(p=><option key={p.name}>{p.name}</option>)}</optgroup>
       </select>
     </div>
-    <div ref={host} aria-label="Interactive satellite river map" className={"maplibregl-map relative overflow-hidden mt-3 min-h-[250px] w-full rounded-xl "+(expanded?"flex-1":"h-[54dvh]")}/>
+    <div className={"relative mt-3 min-h-[250px] "+(expanded?"flex-1":"h-[54dvh]")}>
+      <div ref={host} aria-label="Interactive satellite river map" className="maplibregl-map absolute inset-0 h-full w-full overflow-hidden rounded-xl"/>
+      {selectedArea && <section aria-label={selectedArea+" details"} aria-live="polite" className="absolute bottom-6 left-2 z-10 max-h-[72%] w-[min(21rem,calc(100%_-_3.5rem))] overflow-y-auto rounded-xl bg-ink-950 p-3 text-slate-100 shadow-xl">
+        <div className="mb-2 flex justify-between gap-3"><h3 className="font-bold">{selectedArea}</h3><button aria-label="Close place details" onClick={()=>setSelectedArea("")}>✕</button></div>
+        <AreaInfo name={selectedArea}/>
+      </section>}
+    </div>
     <div className="mt-3 flex flex-wrap items-center gap-2">
       <strong>{active}</strong>
       <button className={chip} disabled={!ready||pending||drop} onClick={()=>{cancelRequest();if(playing){pause();return;}const next=flight.current??{name:system,route:byName(system).route,progress:0,live:false};if(next.progress>=1)next.progress=0;play(next);}}>{playing?"Pause":"Play flow"}</button>

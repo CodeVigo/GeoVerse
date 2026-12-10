@@ -1,0 +1,226 @@
+{
+  "Adichunchunagiri Wildlife Sanctuary": {
+    "district": "Mandya",
+    "wildlife": "Indian peafowl",
+    "speciality": "The wooded hills around the Adichunchanagiri temple protect peafowl habitat.",
+    "nearby": "Shimsha (~10 km from boundary) · Lokapavani (~26 km from boundary)",
+    "source": "https://wgbis.ces.iisc.ac.in/biodiversity/sahyadri/wgbis_info/sanpeack.htm"
+  },
+  "Arabithittu Wildlife Sanctuary": {
+    "district": "Mysuru",
+    "wildlife": "Spotted deer, wild boar and leopard",
+    "speciality": "A small patch of dry deciduous forest and scrub in Hunsur taluk.",
+    "nearby": "Lakshmana Tirtha (~2 km from boundary) · Kaveri (~13 km from boundary)",
+    "source": "https://starofmysore.com/mysuru-zoo-translocates-52-surplus-deer-to-arabithittu-sanctuary/"
+  },
+  "Attiveri Wildlife Sanctuary": {
+    "district": "Uttara Kannada",
+    "wildlife": "Herons, spoonbills and little cormorants",
+    "speciality": "Attiveri Reservoir on Tayawwanahalla provides nesting and feeding habitat for waterbirds.",
+    "nearby": "Gangavalli (inside or on the mapped boundary) · Upper Bedti (~4 km from boundary)",
+    "source": "https://karnatakatourism.org/en/attractions/attiveri-bird-sanctuary/"
+  },
+  "Bhadra Wildlife Sanctuary": {
+    "district": "Chikkamagaluru and Shivamogga",
+    "wildlife": "Tiger, Asian elephant and gaur",
+    "speciality": "The Bhadra River and its reservoir link forest and backwater habitats in the tiger reserve.",
+    "nearby": "Bhadra (inside or on the mapped boundary) · Somavahini Halla (inside or on the mapped boundary)",
+    "source": "https://ntca.gov.in/assets/uploads/briefnote/bhadra.pdf#page=2"
+  },
+  "Bhimgad Wildlife Sanctuary": {
+    "district": "Belagavi",
+    "wildlife": "Wroughton’s free-tailed bat",
+    "speciality": "The Barapede caves are a roost for this rare bat in the Mahadayi headwaters.",
+    "nearby": "Bhandura Nala (inside or on the mapped boundary) · Mahadayi (inside or on the mapped boundary)",
+    "source": "https://karnatakatourism.org/en/attractions/bhimgad-wildlife-sanctuary/"
+  },
+  "Biligiri Rangaswamy Temple Wildlife Sanctuary": {
+    "district": "Chamarajanagara",
+    "wildlife": "Asian elephant, tiger and gaur",
+    "speciality": "The Biligiri Rangan Hills form a wildlife link between the Western and Eastern Ghats.",
+    "nearby": "Suvarnavathi (under 1 km from boundary) · Kaveri (~5 km from boundary)",
+    "source": "https://karnatakatourism.org/en/attractions/biligiri-ranganathaswamy-tiger-reserve-and-wildlife-sanctuary/"
+  },
+  "Brahmagiri Wildlife Sanctuary": {
+    "district": "Kodagu",
+    "wildlife": "Asian elephant, leopard and dhole",
+    "speciality": "Forested slopes and high grasslands extend along the Kerala border.",
+    "nearby": "Lakshmana Tirtha (under 1 km from boundary) · Bavali Puzha (under 1 km from boundary)",
+    "source": "https://karnatakatourism.org/en/experiences/brahmagiri-wildlife-sanctuary-experience/"
+  },
+  "Cauvery Wildlife Sanctuary": {
+    "district": "Chamarajanagara, Mandya and Bengaluru South (formerly Ramanagara)",
+    "wildlife": "Asian elephant, mahseer and mugger crocodile",
+    "speciality": "River pools and rocky gorges along the Kaveri support aquatic wildlife as well as forest mammals.",
+    "nearby": "Arkavathi (inside or on the mapped boundary) · Kaveri (inside or on the mapped boundary)",
+    "source": "https://forestsclearance.nic.in/writereaddata/FPKAWATER393562019_Conservation_value_Protected_area_21042023102659582661_9W146076.pdf#page=1"
+  },
+  "Chincholi Wildlife Sanctuary": {
+    "district": "Kalaburagi",
+    "wildlife": "Blackbuck, striped hyena and Indian wolf",
+    "speciality": "A dry-forest sanctuary in northeastern Karnataka, around the Mullamari catchment.",
+    "nearby": "Karanja (~4 km from boundary) · Mullamari (~7 km from boundary)",
+    "source": "https://karnatakatourism.org/en/attractions/chincholi-wildlife-sanctuary/"
+  },
+  "Dandeli Wildlife Sanctuary": {
+    "district": "Uttara Kannada",
+    "wildlife": "Hornbills, gaur and tiger",
+    "speciality": "Forests along the Kali River form part of Kali Tiger Reserve together with Anshi National Park.",
+    "nearby": "Kali (inside or on the mapped boundary) · Kaneri (inside or on the mapped boundary)",
+    "source": "https://uttarakannada.nic.in/en/tourist-place/dandeli-wildlife-sanctuary/"
+  },
+  "Daroji Bear Wildlife Sanctuary": {
+    "district": "Ballari and Vijayanagara",
+    "wildlife": "Sloth bear",
+    "speciality": "Boulder fields around the Hampi landscape provide dens for sloth bears.",
+    "nearby": "Nari Halla (~8 km from boundary) · Chinna Hagari (~23 km from boundary)",
+    "source": "https://karnatakatourism.org/experiences/daroji-sloth-bear-sanctuary/"
+  },
+  "Ghataprabha Wildlife Sanctuary": {
+    "district": "Belagavi",
+    "wildlife": "Openbill storks and other waterbirds",
+    "speciality": "Islands in the Ghataprabha River provide nesting sites.",
+    "nearby": "Ghataprabha (inside or on the mapped boundary) · Hiranyakeshi (~6 km from boundary)",
+    "source": "https://karnatakatourism.org/en/attractions/ghataprabha-bird-sanctuary/"
+  },
+  "Gudavi Bird Wildlife Sanctuary": {
+    "district": "Shivamogga",
+    "wildlife": "Black-headed ibis, egrets and cormorants",
+    "speciality": "Trees around Gudavi Lake support a seasonal breeding colony in Soraba taluk.",
+    "nearby": "Varada (under 1 km from boundary) · Kanasur Hole (~16 km from boundary)",
+    "source": "https://karnatakatourism.org/en/attractions/gudavi-bird-sanctuary/"
+  },
+  "Gudekote Wildlife Sanctuary": {
+    "district": "Vijayanagara and Ballari",
+    "wildlife": "Sloth bear",
+    "speciality": "Rocky hill habitat in the dry eastern plains is protected for sloth bears.",
+    "nearby": "Chinna Hagari (~3 km from boundary) · Nari Halla (~21 km from boundary)",
+    "source": "https://forestsclearance.nic.in/writereaddata/Compliancereport/120720181final.pdf#page=187"
+  },
+  "Malaimahadeswara Wildlife Sanctuary": {
+    "district": "Chamarajanagara",
+    "wildlife": "Asian elephant, leopard and tiger",
+    "speciality": "The Male Mahadeshwara Hills link the BRT and Cauvery forest landscapes.",
+    "nearby": "Kaveri (~3 km from boundary) · Chinnar (~9 km from boundary)",
+    "source": "https://forestsclearance.nic.in/DownloadPdfFile.aspx?FileName=0_0_13_Apr_2022_125122660_recomm_Siteinspectionreport.pdf&FilePath=..%2Fwritereaddata%2F#page=1"
+  },
+  "Melkote Temple Wildlife Sanctuary": {
+    "district": "Mandya",
+    "wildlife": "Indian wolf and leopard",
+    "speciality": "Rocky scrub around the Melukote temple hills provides habitat for the Indian wolf.",
+    "nearby": "Lokapavani (~5 km from boundary) · Kaveri (~24 km from boundary)",
+    "source": "https://wgbis.ces.iisc.ac.in/biodiversity/sahyadri/wgbis_info/sanpeack.htm"
+  },
+  "Mookambika Wildlife Sanctuary": {
+    "district": "Udupi",
+    "wildlife": "Lion-tailed macaque and giant squirrel",
+    "speciality": "Evergreen forests around Kollur drain towards the Chakra and Souparnika rivers.",
+    "nearby": "Chakra (inside or on the mapped boundary) · Dodimakki Hole (inside or on the mapped boundary)",
+    "source": "https://karnatakatourism.org/en/attractions/mookambika-wildlife-sanctuary/"
+  },
+  "Nugu Wildlife Sanctuary": {
+    "district": "Mysuru",
+    "wildlife": "Asian elephant and spotted deer",
+    "speciality": "Woodland beside Nugu Reservoir adjoins the Bandipur landscape.",
+    "nearby": "Kabini (~5 km from boundary) · Nugu (~7 km from boundary)",
+    "source": "https://www.moef.gov.in/uploads/2017/06/Nugu%20Wildlife%20Sanctuary%2C%20Karnataka.pdf#page=15"
+  },
+  "Pushpagiri Wildlife Sanctuary": {
+    "district": "Kodagu",
+    "wildlife": "Bonnet macaque and Malabar giant squirrel",
+    "speciality": "The high forests around Pushpagiri peak protect headwaters of the Kumaradhara.",
+    "nearby": "Kumaradhara (inside or on the mapped boundary) · Harangi (~8 km from boundary)",
+    "source": "https://wgbis.ces.iisc.ac.in/biodiversity/sahyadri_enews/newsletter/Issue58/article1/SCR63_ETR117_National%20Parks_Karnataka.pdf#page=108"
+  },
+  "Ramadevara Betta Vulture Wildlife Sanctuary": {
+    "district": "Bengaluru South (formerly Ramanagara)",
+    "wildlife": "Indian vulture and Egyptian vulture",
+    "speciality": "The granite cliffs above Ramanagara provide ledges for nesting vultures.",
+    "nearby": "Arkavathi (~1 km from boundary) · Suvarnamukhi (Arkavathi) (~9 km from boundary)",
+    "source": "https://karnatakatourism.org/en/experiences/sri-ramadevarabetta-vulture-sanctuary/"
+  },
+  "Ranebennur Wildlife Sanctuary": {
+    "district": "Haveri",
+    "wildlife": "Blackbuck",
+    "speciality": "Open country near Ranebennur protects this grassland antelope.",
+    "nearby": "Tungabhadra (under 1 km from boundary) · Kumudvati (~11 km from boundary)",
+    "source": "https://wgbis.ces.iisc.ac.in/biodiversity/sahyadri/wgbis_info/sanpeack.htm"
+  },
+  "Ranganathittu Wildlife Sanctuary": {
+    "district": "Mandya",
+    "wildlife": "Painted stork, Asian openbill and mugger crocodile",
+    "speciality": "Birds nest on islands in the Kaveri near Srirangapatna.",
+    "nearby": "Kaveri (inside or on the mapped boundary) · Lokapavani (~4 km from boundary)",
+    "source": "https://mandya.nic.in/en/tourist-place/ranganathittu/"
+  },
+  "Rangayyanadurga Wildlife Sanctuary": {
+    "district": "Davanagere and Vijayanagara",
+    "wildlife": "Four-horned antelope, sloth bear and striped hyena",
+    "speciality": "Dry scrub and rocky hills near Jagalur protect the four-horned antelope, also called chausingha.",
+    "nearby": "Chikka Hagari (~6 km from boundary) · Chinna Hagari (~16 km from boundary)",
+    "source": "https://karnatakatourism.org/en/experiences/rangayyanadurga-wildlife-sanctuary/"
+  },
+  "Sharavathi Valley Wildlife Sanctuary": {
+    "district": "Shivamogga",
+    "wildlife": "Lion-tailed macaque and Malabar giant squirrel",
+    "speciality": "Rainforest in the Sharavathi valley surrounds the Linganamakki backwaters.",
+    "nearby": "Dodimakki Hole (inside or on the mapped boundary) · Hagaremane Halla (inside or on the mapped boundary)",
+    "source": "https://karnatakatourism.org/en/attractions/sharavathi-valley-wildlife-sanctuary/"
+  },
+  "Shettihalli Wildlife Sanctuary": {
+    "district": "Shivamogga",
+    "wildlife": "Asian elephant, gaur and sambar",
+    "speciality": "Forests near Shivamogga connect with the Tunga and Gajanur reservoir landscape.",
+    "nearby": "Kumudvati (inside or on the mapped boundary) · Tunga (under 1 km from boundary)",
+    "source": "https://karnatakatourism.org/en/experiences/shettihalli-wildlife-sanctuary-experience/"
+  },
+  "Someshwara Wildlife Sanctuary": {
+    "district": "Udupi and Shivamogga",
+    "wildlife": "Wild boar, spotted deer and jackal",
+    "speciality": "Rainforest below Agumbe shelters the Sita River catchment.",
+    "nearby": "Dasanakatte Hole (inside or on the mapped boundary) · Sita (inside or on the mapped boundary)",
+    "source": "https://karnatakatourism.org/en/attractions/someshwara-wildlife-sanctuary/"
+  },
+  "Talakaveri Wildlife Sanctuary": {
+    "district": "Kodagu",
+    "wildlife": "Lion-tailed macaque and slender loris",
+    "speciality": "The Brahmagiri hills here contain the source region of the Kaveri.",
+    "nearby": "Kaveri (~1 km from boundary) · Gowri Hole (~21 km from boundary)",
+    "source": "https://v1.wii.gov.in/eia/wildlife_database/karnataka"
+  },
+  "Anshi National Park": {
+    "district": "Uttara Kannada",
+    "wildlife": "Leopard, tiger and hornbills",
+    "speciality": "Anshi and Dandeli together form Kali Tiger Reserve. Black panthers here are melanistic leopards.",
+    "nearby": "Kaneri (inside or on the mapped boundary) · Vaki Halla (inside or on the mapped boundary)",
+    "source": "https://karnatakatourism.org/en/experiences/anshi-national-park/"
+  },
+  "Kudremukh National Park": {
+    "district": "Chikkamagaluru, Dakshina Kannada and Udupi",
+    "wildlife": "Lion-tailed macaque, gaur and sambar",
+    "speciality": "The Gangamoola headwaters feed the Tunga, Bhadra and Netravati on different sides of the Ghats.",
+    "nearby": "Bhadra (inside or on the mapped boundary) · Malathi (inside or on the mapped boundary)",
+    "source": "https://karnatakatourism.org/en/experiences/kudremukh-national-park/"
+  },
+  "Bannerghatta National Park": {
+    "district": "Bengaluru Urban and Bengaluru South (formerly Ramanagara)",
+    "wildlife": "Asian elephant and leopard",
+    "speciality": "The forests south of Bengaluru form part of an elephant movement corridor.",
+    "nearby": "Suvarnamukhi (Arkavathi) (~3 km from boundary) · Chinnar (Ponnaiyar) (~3 km from boundary)",
+    "source": "https://karnatakatourism.org/en/attractions/bannerghatta-national-park/"
+  },
+  "Bandipur National Park": {
+    "district": "Chamarajanagara and Mysuru",
+    "wildlife": "Tiger, Asian elephant and dhole",
+    "speciality": "Part of the Nilgiri Biosphere Reserve, Bandipur faces Nagarahole across the Kabini backwaters.",
+    "nearby": "Gundal (inside or on the mapped boundary) · Kabini (inside or on the mapped boundary)",
+    "source": "https://karnatakatourism.org/en/attractions/bandipura-national-park/"
+  },
+  "Nagarahole National Park": {
+    "district": "Kodagu and Mysuru",
+    "wildlife": "Tiger, Asian elephant and gaur",
+    "speciality": "Also called Rajiv Gandhi National Park, its Kabini shoreline is an important dry-season wildlife habitat.",
+    "nearby": "Bavali Puzha (inside or on the mapped boundary) · Kabini (inside or on the mapped boundary)",
+    "source": "https://kodagu.nic.in/en/tourist-place/nagaraholle-national-park/"
+  }
+}

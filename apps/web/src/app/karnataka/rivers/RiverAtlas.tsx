@@ -1,5 +1,6 @@
 "use client";
 
+import { AreaInfo } from "./AreaInfo";
 import { useEffect, useRef, useState } from "react";
 import { water, systems } from "./atlasData";
 import districtMap from "../ports/geography.json";
@@ -16,13 +17,6 @@ const notes: Record<string,string> = {
   Sharavathi:"The west-flowing Sharavathi passes the Linganamakki project and Jog Falls before reaching the Arabian Sea near Honnavar.",
   Kali:"The Kali drains west through Uttara Kannada. Supa is a hydropower dam on its course; the river meets the sea near Karwar.",
   Netravati:"Follow the river west towards Mangaluru. Kumaradhara is an inland tributary, while Gurupura joins the estuarine system near the sea."
-};
-const parkNotes:Record<string,string>={
-  Nagarahole:"Find its southeastern edge beside the Kabini backwaters. Compare it with Bandipur across the reservoir landscape.",
-  Bandipur:"Locate the northern edge near the Kabini backwaters and compare its position with Nagarahole.",
-  Anshi:"In the Western Ghats of Uttara Kannada, within the Kali Tiger Reserve landscape.",
-  Kudremukh:"A Western Ghats headwater landscape. Compare the east-flowing Tunga and Bhadra with the west-flowing Netravati system.",
-  Bannerghatta:"South of Bengaluru. Use its mapped boundary as an eastern reference when comparing the five national parks."
 };
 const button="chip py-2 aria-pressed:border-brand-400 aria-pressed:text-brand-300";
 const riverByName=new Map(water.rivers.map(r=>[r.name,r]));
@@ -124,7 +118,7 @@ export default function RiverAtlas() {
           {feedback.startsWith("Correct")&&<button className={button} onClick={()=>{setFeedback("");setQuestion(question!+1<questions.length?question!+1:null);}}>{question!+1===questions.length?"Finish practice":"Next question"}</button>}
           <button className={button} onClick={()=>setQuestion(null)}>Return to study</button></>:<>
           <h2 className="section-title">{selected}{park?" National Park":""}</h2>
-          <p>{park?parkNotes[park.name]:dam?dam.name+" is on the "+dam.river+". "+(dam.water?"The blue area shows the mapped reservoir.":"The gold marker locates the dam."):(notes[river.name]??river.name+" flows into the "+river.parent+". Follow the arrow to its junction.")}</p>
+          {park?<AreaInfo name={park.name+" National Park"}/>:<p>{dam?dam.name+" is on the "+dam.river+". "+(dam.water?"The blue area shows the mapped reservoir.":"The gold marker locates the dam."):(notes[river.name]??river.name+" flows into the "+river.parent+". Follow the arrow to its junction.")}</p>}
           {!park && <><p className="mt-4 text-sm text-slate-400">Downstream sequence</p><div className="my-2 flex flex-wrap items-center gap-1">{chain(river.name).map((n,i)=><span key={n}>{i>0&&" → "}{riverByName.has(n)?<button className="text-brand-400 underline" onClick={()=>choose(n)}>{n}</button>:n}</span>)}</div>
           <button className={button} onClick={()=>{setWhole(false);setFocus(!focus);}}>{focus?"Fit system":"Zoom to "+river.name}</button></>}
           {families.length>0&&!park && <p className="mt-2 text-sm">Tributaries joining {river.name} directly: {families.map(r=><button key={r.name} className="mr-2 text-brand-400 underline" onClick={()=>choose(r.name)}>{r.name}</button>)}</p>}
